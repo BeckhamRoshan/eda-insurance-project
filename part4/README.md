@@ -27,6 +27,8 @@ part4/
   setup_db.sh                 rebuilds the database (Part III scripts + Part IV) and bootstraps the models
 ```
 
+**Hosted demo:** https://eda-insurance-project.vercel.app/
+
 ## Run it
 
 **On a Mac, follow the step-by-step guide in [RUN_ON_MAC.md](RUN_ON_MAC.md)** (installation, database build, live demo script, troubleshooting).
