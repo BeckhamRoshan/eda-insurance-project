@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Rebuild the whole EDA database (Parts III + IV) and bootstrap the champion models.
-# Requires PostgreSQL 16 client/server and the Python packages in requirements.txt.
-#   PGHOST=/tmp PGUSER=postgres ./setup_db.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 export PGHOST="${PGHOST:-/tmp}" PGUSER="${PGUSER:-postgres}" PGDATABASE="${PGDATABASE:-eda}"

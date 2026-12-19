@@ -1,10 +1,3 @@
-"""End-to-end demonstration through the browser; writes docs/screenshots/*.png and docs/e2e_log.json.
-
-Start the app first (python3 -m eda_app.web), then:  python3 tests/screenshots.py
-The script plays the roles of the prospect, the underwriter, the data steward and the
-actuary, and drops new data into the lake between steps so that the asynchronous
-pipeline changes what the next quote costs.
-"""
 import json
 import os
 import re
@@ -58,8 +51,7 @@ def main():
 
         pg.goto(BASE); shot("01_dashboard_start")
 
-        # ---- Case A: straight-through processing ----------------------------------------
-        new_quote("Dana Rivera", "1988-03-14", "555-01-7788", "17875", "AH01", 50000)   # Harris County, TX
+        new_quote("Dana Rivera", "1988-03-14", "555-01-7788", "17875", "AH01", 50000)
         shot("02_quote_form")
         qa = submit_quote(); LOG["A_quote"] = qa; LOG["A_premium_v1"] = premium()
         shot("03_quote_offered")
@@ -69,9 +61,8 @@ def main():
         pg.click("a[href^='/policy/']"); LOG["A_policy"] = pg.url.rsplit("/", 1)[1]
         shot("05_policy_issued")
 
-        # ---- Case B: referral to an underwriter ------------------------------------------
         new_quote("Keith Barnes", "1969-07-22", "555-02-4411", "10093", "AH02", 60000, riders=["AH02R1"],
-                  channel="AGENT", sitcode="17")                                         # Greene County, AL
+                  channel="AGENT", sitcode="17")
         qb = submit_quote(); LOG["B_quote"] = qb
         pg.click("button[value=accept]")
         pg.check("input[name=conditions][value=DIAB]")
@@ -83,7 +74,6 @@ def main():
         card.locator("button[value=approve]").click()
         shot("08_quote_after_underwriter")
 
-        # ---- Data arrives: claim notes + new health-indicator release ---------------------
         tool("tools/simulate_notes.py", "--n", "3000", "--seed", "7")
         tool("tools/simulate_release.py", "--year", "2026", "--scenario", "mild")
         pg.goto(f"{BASE}/insights"); pg.click("text=Scan lake now"); pg.wait_for_load_state()
@@ -91,17 +81,14 @@ def main():
         pg.click("table a[href^='/run/'] >> nth=0"); shot("10_run_detail_promoted")
         pg.goto(f"{BASE}/insights"); pg.click("table a[href^='/run/'] >> nth=1"); shot("11_run_detail_notes")
 
-        # ---- Same customer quotes again: the price now uses the re-trained model ---------
         new_quote("Dana Rivera", "1988-03-14", "555-01-7788", "17875", "AH01", 50000)
         qa2 = submit_quote(); LOG["A2_quote"] = qa2; LOG["A_premium_v2"] = premium()
         shot("12_requote_after_retrain")
 
-        # ---- A broken release is quarantined by the data-quality rules -------------------
         tool("tools/simulate_release.py", "--year", "2027", "--scenario", "corrupt")
         pg.goto(f"{BASE}/insights"); pg.click("text=Scan lake now"); pg.wait_for_load_state()
         pg.click("table a[href^='/run/'] >> nth=0"); shot("13_run_rejected_dq")
 
-        # ---- A large regional shift is held for an actuary --------------------------------
         tool("tools/simulate_release.py", "--year", "2027", "--scenario", "shift")
         pg.goto(f"{BASE}/insights"); pg.click("text=Scan lake now"); pg.wait_for_load_state()
         shot("14_insights_held_for_actuary")
@@ -115,7 +102,6 @@ def main():
         pg.goto(BASE); shot("18_dashboard_end")
         b.close()
 
-    # REST channel uses the same workflow code
     req = urllib.request.Request(f"{BASE}/api/quote", method="POST", headers={"Content-Type": "application/json"},
                                  data=json.dumps({"name": "Priya Nair", "dob": "1992-11-02", "tax_id": "555-03-9001",
                                                   "zip5": "15580", "lines": [{"product": "AH03", "coverage": 40000},

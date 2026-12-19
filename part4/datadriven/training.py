@@ -1,14 +1,3 @@
-"""Model training used by the data-driven module (re-uses the Part III modelling design).
-
-M1  county diabetes prevalence regressor   (Part III Table 10)  -> rating factor
-M2  high chronic-burden county classifier  (Part III Table 11)  -> underwriting triage
-M3  K-means risk segment (k=4)             (Part III Table 12)  -> segment id on the score row
-M4  residual anomaly flag (|z| >= 2.5)     (Part III Table 13)  -> underwriting referral rule
-M5  claim-note condition tagger            (Part III Table 14)  -> lake.document_tag
-
-All validation is 5-fold cross-validation grouped by state, as in Part III, so that
-neighbouring counties never sit on both sides of a split.
-"""
 import warnings
 import numpy as np
 warnings.filterwarnings("ignore", category=FutureWarning)
@@ -94,18 +83,16 @@ def train_m3(d: pd.DataFrame, k=4):
     lab = km.labels_
     burden = (d[CONDITIONS] - d[CONDITIONS].mean()) / d[CONDITIONS].std()
     order = pd.Series(burden.mean(axis=1).values).groupby(lab).mean().sort_values().index
-    remap = {old: new for new, old in enumerate(order)}          # 0 = lowest burden ... 3 = highest
+    remap = {old: new for new, old in enumerate(order)}
     return np.array([remap[x] for x in lab])
 
 
 def calibration_by_group(d: pd.DataFrame, pred, groups: pd.Series):
-    """Mean prediction error (pp) by group: used by the fairness gate."""
     err = pd.Series(pred - d["diabetes"].values)
     return err.groupby(groups.values).mean().round(3).to_dict()
 
 
 def train_m5(notes: pd.DataFrame):
-    """notes: columns note_text, conds (list of condition codes from coded diagnoses)."""
     mlb = MultiLabelBinarizer(classes=NOTE_CLASSES)
     Y = mlb.fit_transform(notes.conds)
     tr, te = train_test_split(np.arange(len(notes)), test_size=0.25, random_state=RNG)

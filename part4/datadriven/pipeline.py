@@ -1,20 +1,3 @@
-"""Data-driven program module: the hybrid data pipeline and seamless model re-training.
-
-    python -m datadriven.pipeline bootstrap     # first champion models from the Part III data
-    python -m datadriven.pipeline scan          # one scan of the lake (what the scheduler runs)
-    python -m datadriven.pipeline approve <id>  # actuary approves a candidate held by the gate
-
-Cycle for a new PLACES release (report Figure 4.3):
-  detect file (SHA-256) -> register RAW version -> data-quality rules -> curate into
-  analytics.geo_indicator -> refresh feature view -> re-train M1/M2/M3 (state-grouped CV)
-  -> champion/challenger gate (performance, fairness, stability) -> write candidate scores
-  -> promote automatically (or hold for actuarial approval) -> new approved territory
-  factors become effective -> the OLTP quote process picks them up on the next quote.
-
-The OLTP application never calls this module synchronously.  The two sides meet only
-through governed tables (analytics.rating_factor, analytics.county_risk_score,
-lake.document_tag), which is what keeps quoting fast and the pipeline replaceable.
-"""
 import json
 import sys
 import traceback
@@ -27,10 +10,10 @@ import pandas as pd
 from sqlalchemy import text
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from eda_app.db import engine  # noqa: E402
+from eda_app.db import engine
 
-from . import lake, training  # noqa: E402
-from .governance import approve, promote, refresh_read_models, write_account_profiles  # noqa: E402,F401
+from . import lake, training
+from .governance import approve, promote, refresh_read_models, write_account_profiles
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
@@ -39,18 +22,17 @@ PART3 = ROOT.parent / "part3"
 
 M1_NAME, M2_NAME, M5_NAME = "county_diabetes_prevalence", "county_high_chronic_burden", "claim_note_condition_tagger"
 A_H_PLANS = ["AH01", "AH02", "AH03"]
-CREDIBILITY = 0.5                   # weight of public data in the factor (Part III 4.9)
+CREDIBILITY = 0.5
 FACTOR_BOUNDS = (0.85, 1.20)
 
-# ---- governance policy AG-1 (report section 6.5) -------------------------------------
 GATE = {
-    "m1_min_r2": 0.80,              # absolute floor (Part III champion: 0.87)
-    "m1_max_r2_drop": 0.02,         # candidate CV R2 may not be worse than champion out-of-time R2 - 0.02
+    "m1_min_r2": 0.80,
+    "m1_max_r2_drop": 0.02,
     "m2_min_auc": 0.90,
-    "fair_max_abs_err_pp": 0.75,    # mean diabetes error in every audit group within +/-0.75 pp
-    "auto_max_factor_change": 0.05, # larger moves in any district need an actuary
+    "fair_max_abs_err_pp": 0.75,
+    "auto_max_factor_change": 0.05,
 }
-NOTES_RETRAIN_MIN = 2000            # new labelled notes before M5 is re-trained
+NOTES_RETRAIN_MIN = 2000
 
 
 def utcnow():
@@ -112,7 +94,6 @@ def register_model(conn, name, label, algorithm, metrics, artifact, trained_on, 
          "m": json.dumps(metrics, default=str), "p": str(artifact.relative_to(ROOT))}).scalar_one()
 
 
-# ------------------------------------------------------------------ scoring write-back
 def district_factors(conn, full: pd.DataFrame):
     ok = full["pred"].notna() & full["population"].notna()
     nat = np.average(full.loc[ok, "pred"], weights=full.loc[ok, "population"])
@@ -155,14 +136,7 @@ def write_factors(conn, tf, model_id, effective, approved, drivers):
     return len(rows)
 
 
-# ------------------------------------------------------------------ fairness audit groups
 def audit_groups(d: pd.DataFrame):
-    """Groups used by the fairness gate.
-
-    * urbanicity quartile (log population density) - always available;
-    * minority-share quartile from the CONFIDENTIAL Census asset of Part III, when the
-      cleaned file is present in the lake (it is used for auditing only, never as a feature).
-    """
     groups = {"urbanicity_quartile": pd.qcut(d["log_density"], 4, labels=["Q1 rural", "Q2", "Q3", "Q4 urban"])}
     for p in [ROOT / "lake" / "cleaned" / "census_race_audit.parquet",
               PART3 / "datalake" / "lake" / "cleaned" / "census_race_audit.parquet"]:
@@ -174,7 +148,6 @@ def audit_groups(d: pd.DataFrame):
     return groups
 
 
-# ------------------------------------------------------------------ the M1/M2 cycle
 def retrain_and_gate(trained_on_version, run_id, log: RunLog, bootstrap=False, effective=None):
     with engine.connect() as conn:
         df = training.load_frame(conn)
@@ -191,7 +164,6 @@ def retrain_and_gate(trained_on_version, run_id, log: RunLog, bootstrap=False, e
 
     gate = {"policy": GATE, "checks": {}}
     X = d[training.FEATURES].values
-    # champion out-of-time performance on the NEW data
     if ch1 and not bootstrap:
         old1 = joblib.load(ROOT / ch1.artifact_path)
         champ_r2 = round(float(training.r2_score(d["diabetes"].values, old1.predict(X))), 4)
@@ -214,7 +186,6 @@ def retrain_and_gate(trained_on_version, run_id, log: RunLog, bootstrap=False, e
     gate["checks"]["fairness"] = {"mean_error_pp_by_group": fair, "worst_abs_pp": round(worst, 3),
                                   "pass": worst <= GATE["fair_max_abs_err_pp"]}
 
-    # score every county (also those not in the modelling frame get NULLs)
     full = df.copy()
     ok = full[training.FEATURES].notna().all(axis=1)
     full.loc[ok, "pred"] = m1.predict(full.loc[ok, training.FEATURES].values)
@@ -276,7 +247,7 @@ def process_places(log: RunLog, trigger="FILE_ARRIVAL"):
         files = lake.pending_files(conn, "cdc_places", lake.ASSET_PLACES_RAW)
     if not files:
         return None
-    path, digest = files[-1]                      # newest release wins; older pending ones are registered too
+    path, digest = files[-1]
     run_id = start_run(trigger, f"new file {path.relative_to(lake.LAKE)}")
     log(f"run {run_id}: detected {path.relative_to(lake.LAKE)} (sha256 {digest[:12]}...)")
     try:
@@ -309,7 +280,6 @@ def process_places(log: RunLog, trigger="FILE_ARRIVAL"):
     return run_id
 
 
-# ------------------------------------------------------------------ claim notes cycle (M5)
 CAT2COND = {"E11": "DIAB", "E10": "DIAB", "I10": "CVD", "I25": "CVD", "I63": "CVD", "C50": "TUMOR", "C34": "TUMOR",
             "E78": "HLIP", "E66": "OBES", "J44": "CRD", "J45": "CRD"}
 
@@ -368,7 +338,6 @@ def process_notes(log: RunLog, trigger="FILE_ARRIVAL"):
                                          VALUES (:d, :m, :c, 'CONDITION', :v) ON CONFLICT DO NOTHING"""), tags)
                 total += len(m)
                 log(f"{path.name}: {len(m)} notes stored as PHI documents, {len(tags)} condition tags by M5 v{ch.version_label}")
-        # seamless re-training once enough new labelled notes have arrived
         all_files = sorted((lake.LAKE / "raw" / "claim_notes").glob("ingest_date=*/*.jsonl"))
         notes = pd.concat([lake.read_notes(p) for p in all_files], ignore_index=True)
         with engine.connect() as conn:
@@ -407,7 +376,6 @@ def process_notes(log: RunLog, trigger="FILE_ARRIVAL"):
 
 
 def scan(trigger="FILE_ARRIVAL"):
-    """One pass over the lake.  Returns the run ids that were created."""
     log = RunLog()
     runs = [r for r in (process_places(log, trigger), process_notes(RunLog(), trigger)) if r]
     if not runs:
@@ -415,14 +383,11 @@ def scan(trigger="FILE_ARRIVAL"):
     return runs
 
 
-# ------------------------------------------------------------------ bootstrap & approval
 def bootstrap():
-    """First champions, trained on the Part III data (PLACES 2025 release, version 103)."""
     log = RunLog()
     run_id = start_run("MANUAL", "bootstrap from Part III curated data (dataset_version 103)")
     m1, _, gate = retrain_and_gate(103, run_id, log, bootstrap=True, effective=date(2026, 1, 1))
     finish_run(run_id, "SUCCEEDED", log, new_version_id=103, candidate_model_id=m1, gate_result=gate)
-    # M5: the Part III claim-note tagger becomes the first champion
     with engine.begin() as conn:
         src = PART3 / "ml" / "models" / "m5_note_tagger.joblib"
         dst = MODELS / "m5_v1.0.0.joblib"
@@ -433,8 +398,6 @@ def bootstrap():
                              {"micro_f1": 0.943, "trained_notes": 0, "source": "Part III (Table 14)", **summ.get("M5", {})},
                              dst, None, "notes are PHI; outputs stay in lake.document_tag")
         promote(conn, mid, M5_NAME, "bf2568 (Part III review)")
-    # the Part III training corpus (notes of the 49,788 claim-note documents already in lake.document)
-    # is re-created in the RAW zone and registered, so that later re-training uses old + new notes
     import subprocess
     subprocess.run([sys.executable, str(ROOT / "tools" / "simulate_notes.py"), "--part3-corpus"], check=True)
     corpus = sorted((lake.LAKE / "raw" / "claim_notes" / "ingest_date=2026-12-03").glob("*.jsonl"))[0]

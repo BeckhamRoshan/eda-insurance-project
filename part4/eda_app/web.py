@@ -1,16 +1,3 @@
-"""Web front end of the end-to-end solution (Flask + SQLAlchemy ORM).
-
-    python -m eda_app.web            # http://localhost:5000
-    EDA_SCHEDULER=1 python -m eda_app.web   # also starts the lake watcher in a background thread
-
-Pages map to the actors of the use-case model:
-  /quote/new            prospect / agent / employer channel  (UC-1..UC-4)
-  /quote/<id>           offer, acceptance, application        (UC-4, UC-5) + case timeline
-  /underwriting         underwriter work queue                (UC-6a)
-  /policy/<no>          issued contract and its document      (UC-7..UC-9)
-  /insights             actuary / data steward: models, gate, pipeline runs, factors
-  /api/quote            JSON endpoint for partner channels (same workflow code)
-"""
 import os
 from datetime import date, datetime
 from decimal import Decimal
@@ -51,7 +38,6 @@ def counties_for_picker(s):
     return sorted(rows, key=lambda r: r.label)
 
 
-# ------------------------------------------------------------------ dashboard
 @app.route("/")
 def dashboard():
     with SessionLocal() as s:
@@ -70,7 +56,6 @@ def dashboard():
         return render_template("dashboard.html", k=k, champs=champs, last_run=last_run, funnel=funnel, recent=recent)
 
 
-# ------------------------------------------------------------------ UC-1..UC-4
 @app.route("/quote/new", methods=["GET", "POST"])
 def quote_new():
     with SessionLocal() as s:
@@ -105,7 +90,7 @@ def quote_view(quote_id):
             q = wfl.get_quote(s, quote_id)
         except wfl.WorkflowError:
             abort(404)
-        q.prospect, q.county  # load while the session is open
+        q.prospect, q.county
         risk = wfl.county_risk(s, q.county_fips)
         mv = s.get(ModelVersion, q.model_version_id) if q.model_version_id else None
         events = case_events(s, q)
@@ -146,11 +131,9 @@ def quote_apply(quote_id):
     return redirect(url_for("quote_view", quote_id=quote_id))
 
 
-# ------------------------------------------------------------------ UC-6a
 @app.route("/underwriting")
 def underwriting():
     with SessionLocal() as s:
-        # eager loading: 1 query for applications + 1 for quotes + 1 for lines (no N+1), see report 5.4
         apps = s.scalars(select(Application).where(Application.uw_decision == "REFER")
                          .options(joinedload(Application.quote).joinedload(Quote.prospect),
                                   joinedload(Application.quote).joinedload(Quote.county),
@@ -177,7 +160,6 @@ def underwriting_decide(application_id):
         return redirect(url_for("underwriting"))
 
 
-# ------------------------------------------------------------------ UC-7..UC-9
 @app.route("/policy/<contract_number>")
 def policy(contract_number):
     with SessionLocal() as s:
@@ -195,7 +177,6 @@ def policy(contract_number):
             p = wfl.LAKE / docs[0].document.storage_path.replace("lake://", "")
             body = p.read_text() if p.exists() else None
         if body is None:
-            # serverless file systems are temporary: re-create the schedule from the database
             app_ = s.scalars(select(Application).where(Application.contract_number == contract_number)).first()
             if app_:
                 q = wfl.get_quote(s, app_.quote_id)
@@ -203,7 +184,6 @@ def policy(contract_number):
         return render_template("policy.html", c=c, docs=docs, body=body)
 
 
-# ------------------------------------------------------------------ insights / governance
 @app.route("/insights")
 def insights():
     with SessionLocal() as s:
@@ -260,7 +240,6 @@ def run_view(run_id):
         return render_template("run.html", r=r)
 
 
-# ------------------------------------------------------------------ REST channel
 @app.post("/api/quote")
 def api_quote():
     j = request.get_json(force=True)

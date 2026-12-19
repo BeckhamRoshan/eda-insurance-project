@@ -1,11 +1,3 @@
-"""Drop a batch of new claim notes (JSON lines, PHI) into the RAW zone of the lake.
-
-Real claim notes cannot be used in a course project (Part III 4.7), so notes are generated
-for real claims in the ODS with the Part III generator (shared phrases, negations, missing
-and extra mentions).  Each line: {"claim_number", "claim_date", "note_text"}.
-
-    python tools/simulate_notes.py --n 3000
-"""
 import argparse
 import json
 import sys
@@ -17,8 +9,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from eda_app.db import engine  # noqa: E402
-from datadriven.lake import LAKE  # noqa: E402
+from eda_app.db import engine
+from datadriven.lake import LAKE
 
 VOC = {
  "DIAB": ["elevated hba1c", "type 2 diabetes", "metformin refill", "insulin adjustment", "diabetic foot ulcer",

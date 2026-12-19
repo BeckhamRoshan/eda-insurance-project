@@ -1,12 +1,3 @@
-"""Object-relational mapping of the EDA operational data store (ODS) and analytics schemas.
-
-The classes map onto the tables that were created and physically optimised in Part III
-(part3/physical/10_physical_schema.sql) plus the Part IV additions
-(part4/sql/20_part4_workflow.sql).  The schema stays owned by the SQL scripts
-(database-first mapping); SQLAlchemy never issues DDL against these tables.
-Partitioned tables (ods.quote, ods.quote_line, ods.claim) are mapped like ordinary
-tables: PostgreSQL routes each INSERT to the right partition.
-"""
 from datetime import date, datetime
 from decimal import Decimal
 from typing import List, Optional
@@ -21,7 +12,6 @@ class Base(DeclarativeBase):
     pass
 
 
-# ----------------------------------------------------------------- reference
 class State(Base):
     __tablename__ = "state"
     __table_args__ = {"schema": "ref"}
@@ -36,7 +26,7 @@ class County(Base):
     county_fips: Mapped[str] = mapped_column(String(5), primary_key=True)
     state_fips: Mapped[str] = mapped_column(ForeignKey("ref.state.state_fips"))
     county_name: Mapped[str] = mapped_column(String(80))
-    state: Mapped[State] = relationship(lazy="joined")       # always needed with a county
+    state: Mapped[State] = relationship(lazy="joined")
 
     @property
     def label(self) -> str:
@@ -72,7 +62,6 @@ class Address(Base):
     county: Mapped[Optional[County]] = relationship()
 
 
-# ----------------------------------------------------------------- parties
 class Party(Base):
     __tablename__ = "party"
     __table_args__ = {"schema": "ods"}
@@ -102,7 +91,6 @@ class PartyAddress(Base):
     address: Mapped[Address] = relationship()
 
 
-# ----------------------------------------------------------------- sales organisation
 class SalesTerritory(Base):
     __tablename__ = "sales_territory"
     __table_args__ = {"schema": "ods"}
@@ -130,7 +118,6 @@ class Sitcode(Base):
     level: Mapped[Optional[str]] = mapped_column(String(10))
 
 
-# ----------------------------------------------------------------- products and rates
 class Product(Base):
     __tablename__ = "product"
     __table_args__ = {"schema": "ods"}
@@ -151,7 +138,6 @@ class ProductRate(Base):
     rate_per_1000: Mapped[Decimal] = mapped_column(Numeric(8, 4))
 
 
-# ----------------------------------------------------------------- quote-to-policy workflow
 class Quote(Base):
     __tablename__ = "quote"
     __table_args__ = {"schema": "ods"}
@@ -300,7 +286,6 @@ class WorkflowEvent(Base):
     details: Mapped[Optional[dict]] = mapped_column(JSONB)
 
 
-# ----------------------------------------------------------------- lake (documents)
 class Document(Base):
     __tablename__ = "document"
     __table_args__ = {"schema": "lake"}
@@ -337,7 +322,6 @@ class DatasetVersion(Base):
     storage_path: Mapped[str] = mapped_column(Text)
 
 
-# ----------------------------------------------------------------- analytics (model outputs)
 class ModelVersion(Base):
     __tablename__ = "model_version"
     __table_args__ = {"schema": "analytics"}

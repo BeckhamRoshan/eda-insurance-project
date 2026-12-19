@@ -1,9 +1,3 @@
-"""Governance actions that need only the database (no ML libraries).
-
-They are kept apart from pipeline.py so that the web application can run them in a
-lightweight deployment (for example the hosted demo on Vercel), where the training
-libraries are not installed.
-"""
 from datetime import date
 
 from sqlalchemy import text
@@ -36,7 +30,6 @@ def refresh_read_models(conn):
     conn.execute(text("REFRESH MATERIALIZED VIEW CONCURRENTLY analytics.mv_quote_funnel"))
 
 def approve(model_version_id: int, approver: str):
-    """Actuary approves a candidate that the gate held (factor move > 5%)."""
     with engine.begin() as conn:
         mv = conn.execute(text("SELECT model_name, model_status FROM analytics.model_version WHERE model_version_id = :m"),
                           {"m": model_version_id}).first()

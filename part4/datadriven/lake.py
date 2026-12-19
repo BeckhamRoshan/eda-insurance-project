@@ -1,19 +1,3 @@
-"""Data-lake side of the data-driven module: detect, register, check and curate new data.
-
-Two unstructured / semi-structured sources feed the solution (report section 4):
-
-  * cdc_places   - county health-indicator releases (PLACES-format CSV, one row per county,
-                   one column per measure).  New releases change the risk picture and
-                   trigger re-training of M1/M2.
-  * claim_notes  - free-text claim notes (JSON lines).  New notes are tagged by M5 and,
-                   once enough labelled notes accumulate, M5 is re-trained.
-
-Layout mirrors the ADLS Gen2 containers of Part II/III:
-  lake/raw/<source>/ingest_date=YYYY-MM-DD/<file>      (immutable landing zone)
-  lake/curated/...                                      (conformed output)
-Every file is fingerprinted (SHA-256).  A file whose hash is already in
-lake.dataset_version is ignored, so re-running the scan is idempotent.
-"""
 import hashlib
 import json
 from datetime import date
@@ -26,7 +10,6 @@ from sqlalchemy import text
 LAKE = Path(__file__).resolve().parents[1] / "lake"
 ASSET_PLACES_RAW, ASSET_PLACES_CURATED, ASSET_NOTES_RAW = 11, 13, 131
 
-# PLACES column -> analytics.health_measure id (the measures the models use)
 PLACES_MEASURES = {
     "DIABETES": "DIABETES", "CHD": "CHD", "OBESITY": "OBESITY", "COPD": "COPD", "HIGHCHOL": "HIGHCHOL",
     "CANCER": "CANCER", "BPHIGH": "BPHIGH", "CSMOKING": "CSMOKING", "LPA": "LPA", "SLEEP": "SLEEP",
@@ -45,7 +28,6 @@ def sha256(path: Path) -> str:
 
 
 def pending_files(conn, source: str, asset_id: int):
-    """Files in the RAW zone of a source that have not been registered yet."""
     root = LAKE / "raw" / source
     if not root.exists():
         return []
@@ -75,7 +57,6 @@ def record_dq(conn, version_id, results):
                      {"v": version_id, "r": name, "p": bool(passed), "m": None if value is None else float(value)})
 
 
-# ------------------------------------------------------------------ PLACES releases
 def read_places(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path, dtype={"CountyFIPS": str})
     df["CountyFIPS"] = df["CountyFIPS"].str.zfill(5)
@@ -83,7 +64,6 @@ def read_places(path: Path) -> pd.DataFrame:
 
 
 def dq_places(conn, df: pd.DataFrame):
-    """Data-quality rules for a PLACES release (results go to lake.dq_result)."""
     known = {r[0] for r in conn.execute(text("SELECT county_fips FROM ref.county"))}
     cols = [f"{m}_CrudePrev" for m in REQUIRED]
     missing_cols = [c for c in cols if c not in df.columns]
@@ -103,7 +83,6 @@ def dq_places(conn, df: pd.DataFrame):
 
 
 def curate_places(conn, df: pd.DataFrame, raw_version: int, year: int):
-    """RAW wide file -> CURATED long rows in analytics.geo_indicator under a new version."""
     long = df.melt(id_vars=["CountyFIPS"], value_vars=[f"{m}_CrudePrev" for m in PLACES_MEASURES],
                    var_name="col", value_name="value").dropna()
     long["measure_id"] = long.col.str.replace("_CrudePrev", "", regex=False).map(PLACES_MEASURES)
@@ -119,12 +98,10 @@ def curate_places(conn, df: pd.DataFrame, raw_version: int, year: int):
     conn.execute(text("""INSERT INTO analytics.geo_indicator
                          (version_id, period_year, value, geo_level, geo_code, measure_id, population_group)
                          VALUES (:v, :y, :val, 'COUNTY', :g, :m, 'ALL')"""), rows)
-    # feature view now reflects the newest release (non-blocking refresh, unique index exists)
     conn.execute(text("REFRESH MATERIALIZED VIEW CONCURRENTLY analytics.mv_county_features"))
     return cur_version, len(long)
 
 
-# ------------------------------------------------------------------ claim notes
 def read_notes(path: Path) -> pd.DataFrame:
     return pd.read_json(path, lines=True, dtype={"claim_number": str})
 

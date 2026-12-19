@@ -1,13 +1,3 @@
-"""Part IV query and ORM optimisation measurements (report section 5.4).
-
-    python tests/benchmark_part4.py      -> docs/benchmark_part4.csv
-
-A. Workflow queries: each runs 7 times; median time and blocks read come from
-   EXPLAIN (ANALYZE, BUFFERS) of the SQL the application sends.
-B. ORM loading strategies on the underwriting queue: lazy loading (N+1) versus the
-   eager loading used in eda_app/web.py.  Statements are counted with an engine event.
-C. Unit-of-work batching: ORM bulk insert of 2,000 workflow events vs row-by-row flushes.
-"""
 import csv
 import json
 import statistics
@@ -17,11 +7,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from sqlalchemy import insert, select, text  # noqa: E402
-from sqlalchemy.orm import joinedload, selectinload  # noqa: E402
+from sqlalchemy import insert, select, text
+from sqlalchemy.orm import joinedload, selectinload
 
-from eda_app.db import SessionLocal, StatementCounter, engine  # noqa: E402
-from eda_app.models import Application, Quote, WorkflowEvent  # noqa: E402
+from eda_app.db import SessionLocal, StatementCounter, engine
+from eda_app.models import Application, Quote, WorkflowEvent
 
 OUT = ROOT / "docs" / "benchmark_part4.csv"
 
@@ -81,7 +71,6 @@ def main():
             rows.append(["query", name, ms, blocks, access])
             print(f"{name:65s} {ms:9.3f} ms {blocks:8d} blocks  {access}")
 
-    # B. ORM loading strategies on the underwriting page (25 applications)
     base = select(Application).where(Application.uw_decision == "REFER").order_by(Application.submitted_at.desc()).limit(25)
     for label, stmt in [
         ("ORM lazy loading (N+1)", base),
@@ -95,14 +84,13 @@ def main():
             with SessionLocal() as s, StatementCounter() as sc:
                 t0 = time.perf_counter()
                 apps = s.scalars(stmt).unique().all()
-                for a in apps:      # what the template touches
+                for a in apps:
                     _ = (a.quote.prospect.name, a.quote.county.county_name, [l.product.name for l in a.quote.lines])
                 times.append((time.perf_counter() - t0) * 1000)
                 counts.append(sc.count)
         rows.append(["orm", label, round(statistics.median(times), 2), counts[-1], "SQL statements per page"])
         print(f"{label:65s} {statistics.median(times):9.2f} ms {counts[-1]:5d} statements")
 
-    # C. batching 2,000 inserts
     for label in ["ORM add() + flush per row", "ORM bulk insert (insertmanyvalues)"]:
         with SessionLocal() as s, StatementCounter() as sc:
             t0 = time.perf_counter()

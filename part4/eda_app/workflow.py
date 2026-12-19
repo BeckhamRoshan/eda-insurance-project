@@ -1,15 +1,3 @@
-"""Quote-to-policy workflow: the activities of the BPMN process (report Figure 4.2) as code.
-
-Process (one case = one quote):
-  UC-1 Request quote -> UC-2 Capture applicant -> UC-3 Rate (reads ML territory factor)
-  -> UC-4 Offer / accept -> UC-5 Submit application -> UC-6 Underwrite (business rules,
-  reads ML county scores) -> [UC-6a manual review] -> UC-7 Issue policy -> UC-8 Billing
-  -> UC-9 Policy document in the lake.
-
-Every activity runs inside one database transaction (the caller's session) and writes
-one row to ods.workflow_event, so each case has a complete, timestamped audit trail
-with the model version that influenced it.
-"""
 import hashlib
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
@@ -28,7 +16,7 @@ from .models import (Address, Application, BenefitAgent, Contract, ContractBenef
 import os
 LAKE = Path(os.environ.get("EDA_LAKE_DIR") or
             ("/tmp/lake" if os.environ.get("VERCEL") else Path(__file__).resolve().parents[1] / "lake"))
-TOKEN_SALT = "vault"            # stands in for the tokenisation service of Part II (no raw SSNs stored)
+TOKEN_SALT = "vault"
 QUOTE_VALID_DAYS = 30
 CENT = Decimal("0.01")
 
@@ -48,7 +36,6 @@ def log_event(s: Session, case_type: str, case_id, activity: str, actor: str,
                         details=details or None))
 
 
-# ------------------------------------------------------------------ UC-2 applicant
 def tokenize(tax_id: str) -> str:
     return "tok_" + hashlib.md5((tax_id.strip() + TOKEN_SALT).encode()).hexdigest()
 
@@ -63,7 +50,7 @@ def county_for_zip(s: Session, zip5: str) -> ZipCounty:
 
 def find_or_create_party(s: Session, name: str, dob: date, tax_id: str, zip5: str, line1: str, city: str):
     token = tokenize(tax_id)
-    party = s.scalars(select(Party).where(Party.tax_id_token == token)).first()       # W1: hash index
+    party = s.scalars(select(Party).where(Party.tax_id_token == token)).first()
     created = party is None
     zc = county_for_zip(s, zip5)
     if created:
@@ -85,7 +72,6 @@ def district_for_county(s: Session, county_fips: str) -> Optional[int]:
                     .limit(1))
 
 
-# ------------------------------------------------------------------ UC-3 rating
 @dataclass
 class LineRequest:
     product_code: str
@@ -117,12 +103,6 @@ def base_rate(s: Session, product_code: str, age: int, on: date) -> Decimal:
 
 
 def current_factor(s: Session, product_code: str, territory_id: Optional[int], on: date):
-    """Approved ML territory factor in force on the quote date (W6b).
-
-    Uses the primary key (product_code, territory_id, effective_date) with a backward
-    index scan + LIMIT 1.  Riders take the factor of their plan.  Products without an
-    approved factor (e.g. Life) are rated at 1.0 and the line is flagged.
-    """
     plan = s.scalar(select(func.coalesce(Product.plan_product_code, Product.product_code))
                     .where(Product.product_code == product_code))
     if territory_id is None:
@@ -147,7 +127,6 @@ def price_lines(s: Session, lines: List[LineRequest], age: int, territory_id, on
     return out
 
 
-# ------------------------------------------------------------------ UC-1 / UC-3 / UC-4
 def request_quote(s: Session, *, name, dob: date, tax_id, zip5, line1, city, lines: List[LineRequest],
                   channel="WEB", sitcode_id=None, actor="web-portal") -> Quote:
     if not lines:
@@ -211,7 +190,6 @@ def respond_to_offer(s: Session, q: Quote, accept: bool, actor="prospect") -> Qu
     return q
 
 
-# ------------------------------------------------------------------ UC-5 / UC-6 underwriting
 def champion_id(s: Session, model_name: str) -> Optional[int]:
     return s.scalar(select(ModelVersion.model_version_id)
                     .where(ModelVersion.model_name == model_name, ModelVersion.champion))
@@ -230,7 +208,6 @@ def county_risk(s: Session, county_fips: str):
 
 
 def existing_coverage(s: Session, party_id: int) -> Decimal:
-    """Coverage already issued to the party (accumulation rule R04)."""
     return s.scalar(text("""
         SELECT coalesce(sum(ql.coverage_amount), 0)
         FROM ods.application a
@@ -312,7 +289,6 @@ def underwriter_decision(s: Session, app: Application, approve: bool, underwrite
     return app
 
 
-# ------------------------------------------------------------------ UC-7 / UC-8 / UC-9 issue
 def issue_policy(s: Session, app: Application, actor="system") -> Contract:
     q = app.quote
     plan_line = next(l for l in q.lines if l.product.product_type == "PLAN")
@@ -341,7 +317,6 @@ def issue_policy(s: Session, app: Application, actor="system") -> Contract:
               annual_premium=str(sum(b.annual_premium for b in c.benefits)))
     log_event(s, "CONTRACT", cno, "UC-8 Set up billing", "billing-service", None, c.billing_method,
               first_premium=str(q.total_monthly_prem))
-    # UC-9: the policy schedule goes to the lake as a document, linked to the contract
     party = s.get(Party, q.prospect_party_id)
     body = render_policy_text(c, q, party)
     rel = f"curated/policy_documents/{today:%Y/%m}/{cno}.txt"
