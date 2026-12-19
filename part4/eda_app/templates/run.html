@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Run {{ r.run_id }}{% endblock %}{% block body %}
+<h1>Pipeline run #{{ r.run_id }} <span class="pill {{ 'ok' if r.status=='SUCCEEDED' else 'bad' if r.status in ('FAILED','REJECTED') else 'info' }}">{{ r.status }}</span></h1>
+<div class="card"><p>{{ r.trigger_kind }} · {{ r.trigger_detail }}<br><span class="mute">{{ r.started_at|ts }} → {{ r.finished_at|ts }} · new dataset version {{ r.new_version_id or '-' }} · candidate {{ r.candidate_model_id or '-' }} · previous champion {{ r.champion_model_id or '-' }}</span></p>
+<h2>Log</h2><pre>{{ r.log }}</pre><h2>Gate result</h2><pre>{{ r.gate_result|tojson(indent=2) }}</pre></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+,precision,recall,f1-score,support
+CVD,1.0,0.898,0.946,1946.0
+DIAB,0.998,0.915,0.955,3008.0
+TUMOR,0.996,0.845,0.914,1281.0
+HLIP,1.0,0.903,0.949,2916.0
+OBES,1.0,0.865,0.927,613.0
+CRD,1.0,0.874,0.933,1235.0
+micro avg,0.999,0.893,0.943,10999.0
+macro avg,0.999,0.883,0.937,10999.0
+keyword baseline (micro),,,0.676,
+keyword baseline (macro),,,0.662,

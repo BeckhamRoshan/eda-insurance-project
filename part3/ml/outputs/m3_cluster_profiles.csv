@@ -1,0 +1,5 @@
+cluster,segment,counties,population_m,diabetes,chd,cancer,highchol,obesity,copd,smoking,inactivity,uninsured,short_sleep,log_density
+0,"Low risk, urban / better access",599,167.45,10.38,5.93,8.28,34.56,32.27,6.01,11.99,21.83,8.77,33.28,2.1
+1,"High uninsured, diabetes-prone (TX / Southwest)",443,73.13,14.16,7.02,7.08,36.72,38.42,7.57,15.66,30.91,17.48,38.67,1.71
+2,"Rural Midwest, cancer & heart (older)",1189,55.9,13.1,8.11,10.17,38.64,37.13,8.53,15.33,27.05,9.14,33.73,1.41
+3,"High risk, Southeast & Appalachia",711,17.3,16.99,9.33,9.05,41.24,41.71,11.03,19.96,34.87,12.54,39.52,1.48

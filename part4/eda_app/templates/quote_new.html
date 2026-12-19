@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}New quote{% endblock %}{% block body %}
+<h1>Request a quote <span class="mute" style="font-size:13px">UC-1 · UC-2 · UC-3</span></h1>
+<form method="post" class="card">
+<div class="grid g3">
+ <div><label>Full name</label><input name="name" required value="{{ f.get('name','') }}"></div>
+ <div><label>Date of birth</label><input type="date" name="dob" required value="{{ f.get('dob','') }}"></div>
+ <div><label>Tax ID (tokenised before storage)</label><input name="tax_id" required value="{{ f.get('tax_id','') }}"></div>
+ <div><label>Street</label><input name="line1" required value="{{ f.get('line1','') }}"></div>
+ <div><label>City</label><input name="city" required value="{{ f.get('city','') }}"></div>
+ <div><label>County → ZIP</label><input name="zip5" list="zips" required placeholder="type a county, pick its ZIP" value="{{ f.get('zip5','') }}">
+ <datalist id="zips">{% for p in picker %}<option value="{{ p.zip5 }}">{{ p.label }}</option>{% endfor %}</datalist></div>
+ <div><label>Channel</label><select name="channel"><option>WEB</option><option>AGENT</option><option>EMPLOYER</option></select></div>
+ <div><label>Agent sitcode (agent channel)</label><input name="sitcode" placeholder="e.g. 17" value="{{ f.get('sitcode','') }}"></div>
+</div>
+<h2>Coverage</h2>
+<div class="grid g3">
+ <div><label>Plan</label><select name="plan">{% for p in plans %}<option value="{{ p.product_code }}" {% if f.get('plan')==p.product_code %}selected{% endif %}>{{ p.product_code }} – {{ p.name }}</option>{% endfor %}</select></div>
+ <div><label>Coverage amount</label><input name="coverage" type="number" step="5000" min="5000" value="{{ f.get('coverage','50000') }}"></div>
+ <div><label>Riders (must belong to the plan)</label>{% for r in riders %}<div><input type="checkbox" name="riders" value="{{ r.product_code }}" style="width:auto"> {{ r.product_code }} – {{ r.name }} <span class="mute">({{ r.plan_product_code }})</span></div>{% endfor %}</div>
+</div>
+<p><button>Rate my quote</button></p>
+</form>
+{% endblock %}

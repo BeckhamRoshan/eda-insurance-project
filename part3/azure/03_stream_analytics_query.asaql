@@ -1,0 +1,26 @@
+SELECT
+    System.Timestamp()                                   AS window_end,
+    q.county_fips,
+    r.risk_tier,
+    COUNT(*)                                             AS events,
+    SUM(CASE WHEN q.event = 'quote.requested' THEN 1 ELSE 0 END) AS quotes_requested,
+    SUM(CASE WHEN q.event = 'quote.accepted'  THEN 1 ELSE 0 END) AS quotes_accepted,
+    AVG(q.monthly_premium)                               AS avg_monthly_premium,
+    AVG(q.rating_factor)                                 AS avg_rating_factor
+INTO QuoteActivity
+FROM QuoteEvents q TIMESTAMP BY event_time
+LEFT JOIN CountyRisk r ON q.county_fips = r.county_fips
+GROUP BY q.county_fips, r.risk_tier, TumblingWindow(minute, 15);
+
+SELECT
+    System.Timestamp() AS window_end, q.county_fips,
+    SUM(CASE WHEN q.event = 'quote.accepted' THEN 1 ELSE 0 END) * 1.0 /
+        NULLIF(SUM(CASE WHEN q.event = 'quote.requested' THEN 1 ELSE 0 END), 0) AS acceptance_rate
+INTO Alerts
+FROM QuoteEvents q TIMESTAMP BY event_time
+JOIN CountyRisk r ON q.county_fips = r.county_fips
+WHERE r.risk_tier = 'HIGH'
+GROUP BY q.county_fips, HoppingWindow(hour, 24, 1)
+HAVING SUM(CASE WHEN q.event = 'quote.requested' THEN 1 ELSE 0 END) >= 20
+   AND SUM(CASE WHEN q.event = 'quote.accepted' THEN 1 ELSE 0 END) * 1.0 /
+       NULLIF(SUM(CASE WHEN q.event = 'quote.requested' THEN 1 ELSE 0 END), 0) > 0.5;

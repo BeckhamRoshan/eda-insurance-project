@@ -1,0 +1,33 @@
+{
+  "A_quote": 600001,
+  "A_premium_v1": "$19.83",
+  "A_policy": "P000250001",
+  "B_quote": 600002,
+  "A2_quote": 600003,
+  "A_premium_v2": "$19.85",
+  "A3_quote": 600004,
+  "A_premium_v3": "$20.80",
+  "api_response": {
+    "lines": [
+      {
+        "base": "20.40",
+        "coverage": "40000",
+        "factor": "0.9472",
+        "monthly": "19.32",
+        "product": "AH03"
+      },
+      {
+        "base": "3.40",
+        "coverage": "20000",
+        "factor": "0.9472",
+        "monthly": "3.22",
+        "product": "AH03R1"
+      }
+    ],
+    "model_version_id": 7,
+    "quote_id": 600005,
+    "status": "OFFERED",
+    "total_monthly_premium": "22.54",
+    "valid_until": "2027-01-17"
+  }
+}

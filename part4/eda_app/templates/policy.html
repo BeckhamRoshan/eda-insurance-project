@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Policy {{ c.contract_number }}{% endblock %}{% block body %}
+<h1>Policy {{ c.contract_number }} <span class="pill ok">{{ c.status }}</span></h1>
+<div class="grid g2"><div class="card"><h2>Contract</h2>
+<p>Plan {{ c.plan.product_code }} – {{ c.plan.name }}<br>Issued {{ c.issue_date }} · billing {{ c.billing_method }}</p>
+<table><tr><th>Benefit</th><th>Rider</th><th>Effective</th><th class="n">Annual premium</th><th>Credit territory</th></tr>
+{% for b in c.benefits %}<tr><td>{{ b.benefit_seq }}</td><td>{{ b.rider_product_code or '(base plan)' }}</td><td>{{ b.effective_date }}</td><td class="n">{{ b.annual_premium|money }}</td><td>{{ b.credit_territory_id }}</td></tr>{% endfor %}</table>
+<h2>Party roles</h2><table>{% for r in c.roles %}<tr><td>{{ r.role }}</td><td>{{ r.party.name }}</td><td>benefit {{ r.benefit_seq or '-' }}</td><td>from {{ r.start_date }}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Policy document (lake, UC-9)</h2>
+{% for d in docs %}<p class="mute">document {{ d.document.document_id }} · {{ d.document.classification }} · {{ d.document.storage_path }}<br>sha256 {{ d.document.sha256[:24] }}…</p>{% endfor %}
+{% if body %}<pre>{{ body }}</pre>{% endif %}</div></div>
+{% endblock %}

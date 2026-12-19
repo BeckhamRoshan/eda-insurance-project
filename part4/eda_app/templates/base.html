@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{% block title %}EDA Insurance{% endblock %} · EDA Insurance</title>
+<style>
+:root{--ink:#1d2433;--mute:#5b6476;--line:#dfe3ea;--bg:#f6f7f9;--blue:#2f5597;--green:#2e7d32;--amber:#b26a00;--red:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#1f3864;color:#fff;padding:10px 24px;display:flex;align-items:center;gap:28px}
+header b{font-size:16px}header a{color:#dce6f5;text-decoration:none;margin-right:16px}header a:hover{color:#fff}
+main{max-width:1180px;margin:20px auto;padding:0 24px}
+h1{font-size:20px;margin:4px 0 14px}h2{font-size:15px;margin:18px 0 8px;color:var(--blue)}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:14px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.kpi{font-size:24px;font-weight:600}.kpi small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600;background:#fafbfc}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#eef1f6}
+.ok{background:#e6f4ea;color:var(--green)}.warn{background:#fff4e0;color:var(--amber)}.bad{background:#fdecea;color:var(--red)}.info{background:#e8eefb;color:var(--blue)}
+label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}input,select,textarea{width:100%;padding:6px 8px;border:1px solid #c9cfd9;border-radius:4px;font:inherit}
+button{background:var(--blue);color:#fff;border:0;border-radius:4px;padding:7px 14px;font:inherit;cursor:pointer}button.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}button.red{background:var(--red)}
+.flash{padding:8px 12px;border-radius:4px;margin-bottom:12px}.flash.error{background:#fdecea;color:var(--red)}.flash.ok{background:#e6f4ea;color:var(--green)}
+.mute{color:var(--mute)}code,pre{font:12px/1.4 Menlo,Consolas,monospace}pre{background:#f3f4f7;padding:10px;border-radius:4px;overflow:auto;white-space:pre-wrap}
+.inline{display:inline}.row{display:flex;gap:10px;align-items:end}.row>*{flex:1}
+</style></head><body>
+<header><b>EDA Insurance · Quote-to-Policy</b><nav>
+<a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('quote_new') }}">New quote</a>
+<a href="{{ url_for('underwriting') }}">Underwriting queue</a><a href="{{ url_for('insights') }}">Insights &amp; models</a></nav></header>
+<main>
+{% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+{% block body %}{% endblock %}
+</main></body></html>

@@ -1,0 +1,29 @@
+   account_name    |   county_name   | state_code | measure_id | factor_category |  value  
+-------------------+-----------------+------------+------------+-----------------+---------
+ Test Employer Inc | New York County | NY         | CSMOKING   | CHANGEABLE      | 10.0000
+ Test Employer Inc | New York County | NY         | DIABETES   | OUTCOME         | 10.0000
+(2 rows)
+
+ county_fips | condition_code | claim_year | claims |  paid  
+-------------+----------------+------------+--------+--------
+ 36061       | DIAB           | 2025-01-01 |      1 | 900.00
+(1 row)
+
+ claim_number | document_id | document_type |                                     storage_path                                     | classification |      tags      
+--------------+-------------+---------------+--------------------------------------------------------------------------------------+----------------+----------------
+ CL001        |           1 | CLAIM_NOTE    | abfss://raw@bf2568edalake.dfs.core.windows.net/documents/claim_notes/CL001_note1.txt | PHI            | CONDITION:DIAB
+(1 row)
+
+ contract_number | contract_type 
+-----------------+---------------
+ C0001           | AH
+(1 row)
+
+psql:04_test_queries.sql:8: ERROR:  duplicate key value violates unique constraint "party_role_party_id_contract_number_benefit_seq_role_start__key"
+DETAIL:  Key (party_id, contract_number, benefit_seq, role, start_date)=(1, C0001, null, OWNER, 2024-01-01) already exists.
+psql:04_test_queries.sql:9: ERROR:  new row for relation "product" violates check constraint "product_check"
+DETAIL:  Failing row contains (BAD, Rider w/o plan, AH, RIDER, null).
+psql:04_test_queries.sql:10: ERROR:  new row for relation "party" violates check constraint "party_check"
+DETAIL:  Failing row contains (2, ORG, Org with DOB, 2000-01-01, null).
+psql:04_test_queries.sql:11: ERROR:  new row for relation "claim_diagnosis" violates check constraint "claim_diagnosis_check"
+DETAIL:  Failing row contains (CL001, 2, J44.9, E11, f).

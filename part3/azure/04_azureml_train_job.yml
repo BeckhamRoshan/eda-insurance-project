@@ -1,0 +1,19 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+display_name: eda-p3-train-models
+experiment_name: eda-chronic-risk
+code: ../ml
+command: >-
+  pip install psycopg2-binary pyarrow joblib &&
+  python train_models.py &&
+  cp -r outputs figures models ${{outputs.artifacts}}
+environment: azureml://registries/azureml/environments/sklearn-1.5/labels/latest
+compute: azureml:cpu-small
+environment_variables:
+  PGHOST: bf2568-eda-pg.postgres.database.azure.com
+  PGUSER: edaadmin
+  PGDATABASE: eda
+  PGSSLMODE: require
+outputs:
+  artifacts:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/eda-p3/${{name}}/

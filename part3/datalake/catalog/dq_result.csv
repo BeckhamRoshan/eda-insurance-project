@@ -1,0 +1,6 @@
+version_id,rule_name,checked_at,passed,metric_value
+103,fips_valid_5digit,2026-12-03T19:38:25+00:00,True,100.0
+103,completeness_DIABETES_pct,2026-12-03T19:38:25+00:00,True,95.61
+103,pct_values_in_0_100,2026-12-03T19:38:25+00:00,True,100.0
+103,value_within_ci,2026-12-03T19:38:25+00:00,True,100.0
+103,row_count,2026-12-03T19:38:25+00:00,True,245614.0

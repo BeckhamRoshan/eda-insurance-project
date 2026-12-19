@@ -1,0 +1,298 @@
+// EDA Project Part I - Conceptual Enterprise Data Model (20 entities)
+// Beckham Joe Roshan Francis Xavier (bf2568)
+// Identifiers are marked pk; relationships are the Ref lines at the end.
+
+Project EDA_Insurance {
+  database_type: 'Generic'
+  Note: 'Simplified (start-up) enterprise data model of the insurance example: 20 entities, 35 relationships.'
+}
+
+// ---------------- Account area
+Table Account [headercolor: #9FE7F5] {
+  account_id int [pk]
+  company_code varchar [not null, note: 'Columbus-based or New York-based company']
+  account_name varchar [not null]
+  location_address varchar [not null]
+  employee_count int
+  activity_status varchar
+  gm_master_account_id int [note: 'GroupMaster master account (self-relationship)']
+  flex_master_account_id int [note: 'Flex master account (self-relationship)']
+  indexes {
+    (company_code, account_name, location_address) [unique, name: 'business_key']
+  }
+  Note: 'Employer group that offers payroll-deducted products to its employees.'
+}
+
+Table AccountAlias [headercolor: #9FE7F5] {
+  alias_source varchar [note: 'GM_COLUMBUS, GM_NEWYORK, FLEX']
+  alias_id varchar
+  account_id int [not null]
+  alias_name varchar
+  consolidation_reason varchar [note: 'SOURCE_MERGE or DUPLICATE']
+  review_status varchar
+  indexes { (alias_source, alias_id) [pk] }
+  Note: 'Original legacy record consolidated into an Account; kept for manual review.'
+}
+
+Table BillingAccount [headercolor: #9FE7F5] {
+  billing_account_id int [pk]
+  billing_name varchar [not null]
+  billing_address varchar [not null]
+  Note: 'Entity / address that invoices are sent to, e.g. a PO box.'
+}
+
+Table AccountBilling [headercolor: #9FE7F5] {
+  account_id int
+  billing_account_id int
+  line_of_business varchar [note: 'FSA, LIFE, AH']
+  employee_class varchar [note: 'ALL, SALARIED, HOURLY']
+  payer_type varchar [note: 'SELF or THIRD_PARTY']
+  start_date date
+  indexes { (account_id, billing_account_id, line_of_business, employee_class) [pk] }
+  Note: 'Which billing account receives which invoices of an account (C1).'
+}
+
+Table AccountAdmin [headercolor: #9FE7F5] {
+  account_id int
+  party_id int
+  admin_role varchar
+  line_of_business varchar
+  start_date date
+  indexes { (account_id, party_id, admin_role) [pk] }
+  Note: 'A person (Party) administering an account in a role / product line (C3).'
+}
+
+Table AccountMember [headercolor: #9FE7F5] {
+  account_id int
+  party_id int
+  start_date date
+  end_date date [note: 'kept 13 months after this date']
+  department varchar
+  indexes { (account_id, party_id, start_date) [pk] }
+  Note: 'Employment period of a Party at an Account; one row per period (C4).'
+}
+
+// ---------------- Party area
+Table Party [headercolor: #F7A8D0] {
+  party_id int [pk]
+  party_type varchar [not null, note: 'PERSON, TRUST, ORG (C8)']
+  name varchar [not null]
+  date_of_birth date
+  tax_id varchar
+  Note: 'Any person or organisation that buys, pays for, is covered by, or administers insurance.'
+}
+
+Table PartyRelation [headercolor: #F7A8D0] {
+  party_id int
+  related_party_id int
+  relation_type varchar [note: 'SON, SPOUSE, CHILD, GRANTOR_OF_TRUST']
+  start_date date
+  end_date date
+  indexes { (party_id, related_party_id, relation_type) [pk] }
+  Note: 'Family and other relationships between parties.'
+}
+
+// ---------------- Associate area
+Table Associate [headercolor: #FFF27A] {
+  associate_id int [pk]
+  name varchar [not null]
+  date_of_birth date
+  tenure_date date
+  recruited_by_id int [note: 'self-relationship: recruiter']
+  broker_id int [note: 'self-relationship: broker']
+  Note: 'Sales agent.'
+}
+
+Table License [headercolor: #FFF27A] {
+  state varchar
+  license_number varchar
+  line_of_business varchar
+  associate_id int [not null]
+  issue_date date
+  expiration_date date
+  indexes { (state, license_number, line_of_business) [pk] }
+  Note: 'State Department of Insurance license.'
+}
+
+Table SitCode [headercolor: #FFF27A] {
+  sitcode_id int [pk]
+  company_code varchar [not null]
+  writing_number varchar [not null]
+  sit_code varchar [not null, note: '0 = formal chain']
+  associate_id int [not null]
+  level varchar
+  is_primary_chain boolean [note: 'SitCode0 vs side deal (C9)']
+  issue_date date
+  upline_sitcode_id int [note: 'self-relationship: commission chain']
+  home_territory_id int [not null]
+  indexes { (company_code, writing_number, sit_code) [unique, name: 'business_key'] }
+  Note: 'Selling contract of an associate under a writing number; points to its upline SitCode.'
+}
+
+Table SalesTerritory [headercolor: #FFF27A] {
+  territory_id int [pk]
+  name varchar [not null]
+  level varchar [note: 'TERRITORY, STATE, REGION, DISTRICT']
+  parent_territory_id int [note: 'self-relationship']
+  Note: 'Geographic sales hierarchy as one recursive entity.'
+}
+
+Table AccountAssignment [headercolor: #FFF27A] {
+  account_id int
+  sitcode_id int
+  role varchar [note: 'ORIGINAL_SERVICING, SERVICING, ASSISTING, BROKER']
+  start_date date
+  stop_date date
+  indexes { (account_id, sitcode_id, role, start_date) [pk] }
+  Note: 'Which SitCode sells to / services an account, and in which role.'
+}
+
+Table CommissionBeneficiary [headercolor: #FFF27A] {
+  associate_id int
+  party_id int
+  start_date date
+  split_percentage decimal
+  reason varchar [note: 'BEQUEST, ASSIGNMENT']
+  indexes { (associate_id, party_id, start_date) [pk] }
+  Note: 'Party who receives (e.g. inherits) an associate commissions (C11, new).'
+}
+
+// ---------------- Product area
+Table Product [headercolor: #B9B4F2] {
+  product_code varchar [pk]
+  name varchar [not null]
+  line_of_business varchar
+  product_type varchar [note: 'PLAN or RIDER']
+  plan_product_code varchar [note: 'for a rider: the plan it belongs to (self-relationship)']
+  Note: 'Ratebook product: a base plan or a rider.'
+}
+
+// ---------------- Contract area
+Table Contract [headercolor: #FFB870] {
+  contract_number varchar [pk]
+  contract_type varchar [note: 'LIFE, AH, FLEX']
+  plan_product_code varchar [not null]
+  account_id int [note: 'employer account it was sold through (optional)']
+  issue_date date
+  status varchar
+  billing_method varchar
+  Note: 'Insurance policy or Flex agreement.'
+}
+
+Table ContractBenefit [headercolor: #FFB870] {
+  contract_number varchar
+  benefit_seq int
+  rider_product_code varchar [note: 'NULL = base plan benefit']
+  effective_date date [note: 'C6']
+  termination_date date
+  annual_premium decimal
+  credit_territory_id int [not null, note: 'production credit']
+  indexes { (contract_number, benefit_seq) [pk] }
+  Note: 'Base benefit or rider on a contract, added over time; carries its premium.'
+}
+
+Table PartyRole [headercolor: #FFB870] {
+  party_role_id int [pk]
+  party_id int [not null]
+  contract_number varchar [not null]
+  role varchar [not null, note: 'OWNER, PAYER, INSURED, SPOUSE, CHILD, BENEFICIARY']
+  benefit_seq int [note: 'set when the role applies to one benefit only']
+  start_date date
+  end_date date
+  indexes { (party_id, contract_number, benefit_seq, role) [unique, name: 'business_key'] }
+  Note: 'Role a party plays on a contract or on one benefit (C10).'
+}
+
+Table BenefitAgent [headercolor: #FFB870] {
+  contract_number varchar
+  benefit_seq int
+  sitcode_id int
+  agent_role varchar [note: 'WRITING or SERVICING (C7)']
+  start_date date
+  end_date date
+  commission_rate decimal
+  indexes { (contract_number, benefit_seq, sitcode_id, agent_role, start_date) [pk] }
+  Note: 'Which SitCode wrote or services each benefit.'
+}
+
+// ---------------- Claims area
+Table Claim [headercolor: #C9CC7A] {
+  claim_number varchar [pk]
+  contract_number varchar [not null]
+  benefit_seq int [not null]
+  claimant_party_id int [not null]
+  claim_date date
+  amount decimal
+  status varchar
+  Note: 'Claim filed by a party against a contract benefit.'
+}
+
+// ---------------- Relationships (35)
+Ref gm_master: Account.gm_master_account_id >? Account.account_id
+Ref flex_master: Account.flex_master_account_id >? Account.account_id
+Ref consolidates: AccountAlias.account_id > Account.account_id
+Ref billed_via: AccountBilling.account_id > Account.account_id
+Ref receives_invoices: AccountBilling.billing_account_id > BillingAccount.billing_account_id
+Ref administered_by: AccountAdmin.account_id > Account.account_id
+Ref administers: AccountAdmin.party_id > Party.party_id
+Ref employs: AccountMember.account_id > Account.account_id
+Ref works_as: AccountMember.party_id > Party.party_id
+Ref related_from: PartyRelation.party_id > Party.party_id
+Ref related_to: PartyRelation.related_party_id > Party.party_id
+Ref recruited: Associate.recruited_by_id >? Associate.associate_id
+Ref broker_for: Associate.broker_id >? Associate.associate_id
+Ref holds: License.associate_id > Associate.associate_id
+Ref sells_under: SitCode.associate_id > Associate.associate_id
+Ref upline_of: SitCode.upline_sitcode_id >? SitCode.sitcode_id
+Ref contains: SalesTerritory.parent_territory_id >? SalesTerritory.territory_id
+Ref home_of: SitCode.home_territory_id > SalesTerritory.territory_id
+Ref served_through: AccountAssignment.account_id > Account.account_id
+Ref serves_via: AccountAssignment.sitcode_id > SitCode.sitcode_id
+Ref pays_commissions_to: CommissionBeneficiary.associate_id > Associate.associate_id
+Ref receives_commissions: CommissionBeneficiary.party_id > Party.party_id
+Ref has_rider: Product.plan_product_code >? Product.product_code
+Ref sold_as: Contract.plan_product_code > Product.product_code
+Ref sells: Contract.account_id >? Account.account_id
+Ref has_benefit: ContractBenefit.contract_number > Contract.contract_number
+Ref rider_on: ContractBenefit.rider_product_code >? Product.product_code
+Ref production_credit: ContractBenefit.credit_territory_id > SalesTerritory.territory_id
+Ref plays: PartyRole.party_id > Party.party_id
+Ref involves: PartyRole.contract_number > Contract.contract_number
+Ref covers: PartyRole.(contract_number, benefit_seq) >? ContractBenefit.(contract_number, benefit_seq)
+Ref written_serviced_by: BenefitAgent.(contract_number, benefit_seq) > ContractBenefit.(contract_number, benefit_seq)
+Ref writes_services: BenefitAgent.sitcode_id > SitCode.sitcode_id
+Ref claimed_under: Claim.(contract_number, benefit_seq) > ContractBenefit.(contract_number, benefit_seq)
+Ref files: Claim.claimant_party_id > Party.party_id
+
+TableGroup Account_Area [color: #2E86C1] {
+  Account
+  AccountAlias
+  BillingAccount
+  AccountBilling
+  AccountAdmin
+  AccountMember
+}
+TableGroup Party_Area [color: #C2185B] {
+  Party
+  PartyRelation
+}
+TableGroup Associate_Area [color: #B7950B] {
+  Associate
+  License
+  SitCode
+  SalesTerritory
+  AccountAssignment
+  CommissionBeneficiary
+}
+TableGroup Product_Area [color: #6C3483] {
+  Product
+}
+TableGroup Contract_Area [color: #CA6F1E] {
+  Contract
+  ContractBenefit
+  PartyRole
+  BenefitAgent
+}
+TableGroup Claims_Area [color: #7D8C2B] {
+  Claim
+}

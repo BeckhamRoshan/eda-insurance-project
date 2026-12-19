@@ -1,0 +1,85 @@
+measure_id,measure_name,factor_category,condition_code,unit
+ARTHRITIS,Arthritis among adults,OUTCOME,,crude %
+ARTHRITIS_ADJ,Arthritis among adults (age-adjusted),OUTCOME,,age-adjusted %
+BPHIGH,High blood pressure among adults,OUTCOME,CVD,crude %
+BPHIGH_ADJ,High blood pressure among adults (age-adjusted),OUTCOME,CVD,age-adjusted %
+CANCER,Cancer (non-skin) among adults,OUTCOME,TUMOR,crude %
+CANCER_ADJ,Cancer (non-skin) among adults (age-adjusted),OUTCOME,TUMOR,age-adjusted %
+CASTHMA,Current asthma among adults,OUTCOME,CRD,crude %
+CASTHMA_ADJ,Current asthma among adults (age-adjusted),OUTCOME,CRD,age-adjusted %
+CHD,Coronary heart disease among adults,OUTCOME,CVD,crude %
+CHD_ADJ,Coronary heart disease among adults (age-adjusted),OUTCOME,CVD,age-adjusted %
+COPD,COPD among adults,OUTCOME,CRD,crude %
+COPD_ADJ,COPD among adults (age-adjusted),OUTCOME,CRD,age-adjusted %
+DEPRESSION,Depression among adults,OUTCOME,,crude %
+DEPRESSION_ADJ,Depression among adults (age-adjusted),OUTCOME,,age-adjusted %
+DIABETES,Diagnosed diabetes among adults,OUTCOME,DIAB,crude %
+DIABETES_ADJ,Diagnosed diabetes among adults (age-adjusted),OUTCOME,DIAB,age-adjusted %
+HIGHCHOL,High cholesterol among adults,OUTCOME,HLIP,crude %
+HIGHCHOL_ADJ,High cholesterol among adults (age-adjusted),OUTCOME,HLIP,age-adjusted %
+OBESITY,Obesity among adults,OUTCOME,OBES,crude %
+OBESITY_ADJ,Obesity among adults (age-adjusted),OUTCOME,OBES,age-adjusted %
+STROKE,Stroke among adults,OUTCOME,CVD,crude %
+STROKE_ADJ,Stroke among adults (age-adjusted),OUTCOME,CVD,age-adjusted %
+TEETHLOST,All teeth lost (65+) among adults,OUTCOME,,crude %
+TEETHLOST_ADJ,All teeth lost (65+) among adults (age-adjusted),OUTCOME,,age-adjusted %
+GHLTH,Fair or poor general health among adults,OUTCOME,,crude %
+GHLTH_ADJ,Fair or poor general health among adults (age-adjusted),OUTCOME,,age-adjusted %
+MHLTH,Frequent mental distress among adults,OUTCOME,,crude %
+MHLTH_ADJ,Frequent mental distress among adults (age-adjusted),OUTCOME,,age-adjusted %
+PHLTH,Frequent physical distress among adults,OUTCOME,,crude %
+PHLTH_ADJ,Frequent physical distress among adults (age-adjusted),OUTCOME,,age-adjusted %
+HEARING,Hearing disability among adults,OUTCOME,,crude %
+HEARING_ADJ,Hearing disability among adults (age-adjusted),OUTCOME,,age-adjusted %
+VISION,Vision disability among adults,OUTCOME,,crude %
+VISION_ADJ,Vision disability among adults (age-adjusted),OUTCOME,,age-adjusted %
+COGNITION,Cognitive disability among adults,OUTCOME,,crude %
+COGNITION_ADJ,Cognitive disability among adults (age-adjusted),OUTCOME,,age-adjusted %
+MOBILITY,Mobility disability among adults,OUTCOME,,crude %
+MOBILITY_ADJ,Mobility disability among adults (age-adjusted),OUTCOME,,age-adjusted %
+SELFCARE,Self-care disability among adults,OUTCOME,,crude %
+SELFCARE_ADJ,Self-care disability among adults (age-adjusted),OUTCOME,,age-adjusted %
+INDEPLIVE,Independent-living disability among adults,OUTCOME,,crude %
+INDEPLIVE_ADJ,Independent-living disability among adults (age-adjusted),OUTCOME,,age-adjusted %
+DISABILITY,Any disability among adults,OUTCOME,,crude %
+DISABILITY_ADJ,Any disability among adults (age-adjusted),OUTCOME,,age-adjusted %
+BINGE,Binge drinking among adults,CHANGEABLE,,crude %
+BINGE_ADJ,Binge drinking among adults (age-adjusted),CHANGEABLE,,age-adjusted %
+CSMOKING,Current smoking among adults,CHANGEABLE,,crude %
+CSMOKING_ADJ,Current smoking among adults (age-adjusted),CHANGEABLE,,age-adjusted %
+LPA,No leisure-time physical activity among adults,CHANGEABLE,,crude %
+LPA_ADJ,No leisure-time physical activity among adults (age-adjusted),CHANGEABLE,,age-adjusted %
+SLEEP,Short sleep (<7 h) among adults,CHANGEABLE,,crude %
+SLEEP_ADJ,Short sleep (<7 h) among adults (age-adjusted),CHANGEABLE,,age-adjusted %
+CHECKUP,Routine check-up in past year among adults,CHANGEABLE,,crude %
+CHECKUP_ADJ,Routine check-up in past year among adults (age-adjusted),CHANGEABLE,,age-adjusted %
+DENTAL,Dental visit among adults,CHANGEABLE,,crude %
+DENTAL_ADJ,Dental visit among adults (age-adjusted),CHANGEABLE,,age-adjusted %
+CHOLSCREEN,Cholesterol screening among adults,CHANGEABLE,,crude %
+CHOLSCREEN_ADJ,Cholesterol screening among adults (age-adjusted),CHANGEABLE,,age-adjusted %
+COLON_SCREEN,Colorectal cancer screening among adults,CHANGEABLE,,crude %
+COLON_SCREEN_ADJ,Colorectal cancer screening among adults (age-adjusted),CHANGEABLE,,age-adjusted %
+MAMMOUSE,Mammography use among adults,CHANGEABLE,,crude %
+MAMMOUSE_ADJ,Mammography use among adults (age-adjusted),CHANGEABLE,,age-adjusted %
+BPMED,Taking BP medication among adults,CHANGEABLE,,crude %
+BPMED_ADJ,Taking BP medication among adults (age-adjusted),CHANGEABLE,,age-adjusted %
+ACCESS2,"No health insurance, adults 18-64 among adults",HARD_TO_CHANGE,,crude %
+ACCESS2_ADJ,"No health insurance, adults 18-64 among adults (age-adjusted)",HARD_TO_CHANGE,,age-adjusted %
+FOODSTAMP,Received SNAP among adults,HARD_TO_CHANGE,,crude %
+FOODSTAMP_ADJ,Received SNAP among adults (age-adjusted),HARD_TO_CHANGE,,age-adjusted %
+FOODINSECU,Food insecurity among adults,HARD_TO_CHANGE,,crude %
+FOODINSECU_ADJ,Food insecurity among adults (age-adjusted),HARD_TO_CHANGE,,age-adjusted %
+HOUSINSECU,Housing insecurity among adults,HARD_TO_CHANGE,,crude %
+HOUSINSECU_ADJ,Housing insecurity among adults (age-adjusted),HARD_TO_CHANGE,,age-adjusted %
+SHUTUTILITY,Utility shut-off threat among adults,HARD_TO_CHANGE,,crude %
+SHUTUTILITY_ADJ,Utility shut-off threat among adults (age-adjusted),HARD_TO_CHANGE,,age-adjusted %
+LACKTRPT,Lack of reliable transportation among adults,HARD_TO_CHANGE,,crude %
+LACKTRPT_ADJ,Lack of reliable transportation among adults (age-adjusted),HARD_TO_CHANGE,,age-adjusted %
+LONELINESS,Loneliness among adults,SOCIAL_ENV,,crude %
+LONELINESS_ADJ,Loneliness among adults (age-adjusted),SOCIAL_ENV,,age-adjusted %
+EMOTIONSPT,Lack of social/emotional support among adults,SOCIAL_ENV,,crude %
+EMOTIONSPT_ADJ,Lack of social/emotional support among adults (age-adjusted),SOCIAL_ENV,,age-adjusted %
+POP_TOTAL,Total population,UNCHANGEABLE,,persons
+ADULT_SHARE,Share of population aged 18+,UNCHANGEABLE,,%
+POP_DENSITY,Population density (urbanization),SOCIAL_ENV,,persons/sq mi
+UNEMP_RATE,Unemployment rate (BLS LAUS),HARD_TO_CHANGE,,%

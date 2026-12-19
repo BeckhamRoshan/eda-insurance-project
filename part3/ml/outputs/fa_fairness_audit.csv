@@ -1,0 +1,5 @@
+minority_q,counties,mean_minority_pct,actual_high_burden,predicted_p_high,pred_diabetes,actual_diabetes,gap_pp,mean_error_diab_pp
+Q1 lowest,736,4.362,0.345,0.31,13.483,13.393,-3.5,0.09
+Q2,735,10.774,0.171,0.16,12.692,12.495,-1.1,0.2
+Q3,735,24.78,0.189,0.187,13.28,13.145,-0.2,0.13
+Q4 highest,736,52.353,0.295,0.34,15.083,15.545,4.5,-0.46

@@ -1,0 +1,21 @@
+digraph G { rankdir=LR; graph[fontname="Helvetica",fontsize=11,nodesep=0.25,ranksep=0.35,pad=0.2,newrank=true];
+node[fontname="Helvetica",fontsize=9,shape=box,style="rounded,filled",fillcolor="#ffffff",color="#1f3864"];
+edge[fontname="Helvetica",fontsize=8,color="#333333"];
+subgraph cluster_c { label="Prospect / channel"; style=filled; fillcolor="#eef3fb"; color="#9fb3d9";
+ s[label="",shape=circle,width=0.25,fillcolor="#c6e0b4"]; t1[label="UC-1 Request\nquote"]; t4[label="UC-4 Accept\noffer?"];
+ t5[label="UC-5 Submit\napplication"]; x1[label="",shape=circle,width=0.25,fillcolor="#f4b183",style="filled"];}
+subgraph cluster_s { label="Quote-to-policy service (workflow engine)"; style=filled; fillcolor="#f3f8ef"; color="#a9d18e";
+ t2[label="UC-2 Capture\napplicant\n(token, ZIP->county)"]; t3[label="UC-3 Rate quote\nbase rate x factor",fillcolor="#fff2cc"];
+ t6[label="UC-6 Rules\nengine",fillcolor="#fff2cc"]; g2[label="X",shape=diamond,width=0.4];
+ t7[label="UC-7 Issue\npolicy"]; t8[label="UC-8 Billing"]; t9[label="UC-9 Policy\ndocument -> lake"];
+ e[label="",shape=doublecircle,width=0.22,fillcolor="#c6e0b4"]; x2[label="",shape=doublecircle,width=0.22,fillcolor="#f4b183"];}
+subgraph cluster_u { label="Underwriter"; style=filled; fillcolor="#fdf3ea"; color="#f4b183";
+ t6a[label="UC-6a Manual\nreview"]; g3[label="X",shape=diamond,width=0.4];}
+subgraph cluster_d { label="Governed data (written asynchronously by the data-driven module)"; style=filled; fillcolor="#f2f2f2"; color="#bfbfbf";
+ rf[label="analytics.rating_factor\n(approved, effective-dated)",shape=cylinder,fillcolor="#ffffff"];
+ crs[label="analytics.county_risk_score\n(champion M1 / M2)",shape=cylinder,fillcolor="#ffffff"];
+ rules[label="ods.uw_rule\n(business rules)",shape=cylinder,fillcolor="#ffffff"];}
+s->t1->t2->t3->t4; t4->x1[label="decline / 30 days"]; t4->t5[label="accept"]; t5->t6->g2;
+g2->t7[label="AUTO_APPROVE"]; g2->t6a[label="REFER"]; g2->x2[label="DECLINE"]; t6a->g3; g3->t7[label="approve"]; g3->x2[label="decline"];
+t7->t8->t9->e; rf->t3[style=dashed,label="read"]; crs->t6[style=dashed,label="read"]; rules->t6[style=dashed];
+}

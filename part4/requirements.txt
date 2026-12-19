@@ -1,0 +1,9 @@
+flask>=3.0
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+joblib>=1.4
+pyarrow>=15
+playwright>=1.45      # screenshots only (tests/screenshots.py)

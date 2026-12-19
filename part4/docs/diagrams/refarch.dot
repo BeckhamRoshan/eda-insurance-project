@@ -1,0 +1,16 @@
+digraph G { rankdir=TB; graph[fontname="Helvetica",fontsize=12,pad=0.2,nodesep=0.25,ranksep=0.3,compound=true];
+edge[fontname="Helvetica",fontsize=10]; node[fontname="Helvetica",fontsize=9,shape=box,style="rounded,filled",fillcolor="#ffffff",color="#5b6476"];
+P[label="PRINCIPLES: P1 one governed copy of each fact (ODS)  |  P2 analytics never write to the OLTP tables directly\nP3 every price is traceable to a model and dataset version\n\nP4 group-level insight only, no individual health scoring  |  P5 automate the routine path, keep people on the exceptions\nP6 privacy and security by classification",shape=box,style="filled",fillcolor="#1f3864",fontcolor="white",width=7.5];
+subgraph cluster_b { label="BUSINESS ARCHITECTURE"; style="rounded,filled"; fillcolor="#fdf3ea"; color="#c55a11";
+ b1[label="Capabilities: product, sales,\nunderwriting, risk management"]; b2[label="Processes: quote-to-policy,\nunderwriting review, pricing review"]; b3[label="Rules: ods.uw_rule,\npolicy AG-1, 30-day guarantee"]; {rank=same; b1; b2; b3;} }
+subgraph cluster_a { label="APPLICATION ARCHITECTURE"; style="rounded,filled"; fillcolor="#eef3fb"; color="#2f5597";
+ a1[label="Workflow application\n(Flask, ORM, REST)"]; a2[label="Data-driven module\n(pipeline, training, gate)"]; a3[label="Integration through\ngoverned tables only"]; {rank=same; a1; a2; a3;} }
+subgraph cluster_k { label="INFORMATION / DIKW"; style="rounded,filled"; fillcolor="#f3f8ef"; color="#548235";
+ k1[label="Data: ODS records, raw releases,\nclaim notes"]; k2[label="Information: curated indicators,\nfeature view, tags"]; k3[label="Knowledge: risk scores,\nsegments, anomalies"]; k4[label="Wisdom: approved factors and\nunderwriting decisions"]; {rank=same; k1; k2; k3; k4;} k1->k2->k3->k4; }
+subgraph cluster_i { label="TECHNOLOGY INFRASTRUCTURE"; style="rounded,filled"; fillcolor="#f2f2f2"; color="#7f7f7f";
+ i1[label="PostgreSQL 16 /\nAzure Flexible Server"]; i2[label="Data lake folders /\nADLS Gen2"]; i3[label="App Service + Functions\n(Event Grid trigger)"]; {rank=same; i1; i2; i3;} }
+G[label="GOVERNANCE: data owners and stewards | data-quality rules and quarantine | lineage and dataset versions\n model registry with champion / challenger gate | fairness audit and human approval of large moves | retention, classification (PUBLIC / CONFIDENTIAL / PHI), role grants, tokenisation",style="filled",fillcolor="#e2efda",width=7.5];
+F[label="FRAMEWORK AND METHOD: TOGAF-style domains (business, application, information, technology)\n roadmap: Part I model -> Part II schema and lake -> Part III physical design and ML -> Part IV integrated solution | iterative delivery, one part per cycle",style="filled",fillcolor="#fff2cc",width=7.5];
+P->b2[lhead=cluster_b]; b2->a2[ltail=cluster_b,lhead=cluster_a,label=" enabled by"]; a2->k2[ltail=cluster_a,lhead=cluster_k,label=" produce and use"]; k2->i2[ltail=cluster_k,lhead=cluster_i,label=" stored and run on"]; i2->G[ltail=cluster_i]; G->F[style=invis];
+
+}

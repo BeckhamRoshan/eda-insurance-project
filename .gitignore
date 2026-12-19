@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+part4/lake/
+part4/models/
+.DS_Store

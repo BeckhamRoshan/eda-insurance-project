@@ -1,0 +1,6 @@
+source_id,publisher,source_name,landing_url,license,access_method
+1,CDC,"PLACES: County Data (GIS Friendly Format), 2025 release",https://data.cdc.gov/d/i46a-9kgh,Public domain,BULK_FILE
+7,BLS,"Local Area Unemployment Statistics, county annual 2016",https://www.bls.gov/lau/,Public domain,BULK_FILE
+6,Census,"US county boundaries (Census cartographic, GeoJSON)",https://www.census.gov/geographies/mapping-files.html,Public domain,BULK_FILE
+12,Census,County population by race/ethnicity (Census PEP) - fairness audit only,https://www.census.gov/programs-surveys/popest.html,Public domain,BULK_FILE
+13,Internal,Claim notes (claims system export),internal://claims/notes,,INTERNAL

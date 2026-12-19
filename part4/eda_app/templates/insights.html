@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Insights{% endblock %}{% block body %}
+<h1>Insights, models and data pipeline</h1>
+<div class="card row"><div><b>Data-driven module.</b> <span class="mute">New files in lake/raw are picked up by the watcher automatically; this button runs the same scan on demand.</span></div>
+<form method="post" action="{{ url_for('insights_scan') }}" style="flex:0 0 auto"><button>Scan lake now</button></form></div>
+{% if pending %}<div class="card"><h2>Candidates held by the gate for actuarial approval</h2>
+{% for p in pending %}<form method="post" action="{{ url_for('insights_approve', model_version_id=p.model_version_id) }}" class="row">
+<div>Model {{ p.model_version_id }} · {{ p.n }} proposed factors, proposed effective {{ p.eff }}</div><input type="hidden" name="approver" value="actuary.mshah"><div style="flex:0 0 auto"><button>Approve &amp; promote</button></div></form>{% endfor %}</div>{% endif %}
+<div class="card"><h2>Model registry (analytics.model_version)</h2>
+<table><tr><th>Id</th><th>Model</th><th>Version</th><th>Algorithm</th><th>Status</th><th>Key metric</th><th>Trained on</th><th>Approved by</th></tr>
+{% for m in models %}<tr><td>{{ m.model_version_id }}</td><td>{{ m.model_name }}</td><td>v{{ m.version_label }}</td><td>{{ m.algorithm }}</td>
+<td><span class="pill {{ 'ok' if m.champion else 'warn' if m.model_status=='CANDIDATE' else '' }}">{{ 'CHAMPION' if m.champion else m.model_status }}</span></td>
+<td>{% set cv = (m.metrics or {}).get('cv') %}{% if cv and m.algorithm in cv %}{% for k,v in cv[m.algorithm].items() %}{{ k }} {{ v }} {% endfor %}{% elif (m.metrics or {}).get('micro_f1') %}micro-F1 {{ m.metrics.micro_f1 }}{% endif %}</td>
+<td>{{ m.trained_on_version_id or '' }}</td><td>{{ m.approved_by or '' }}</td></tr>{% endfor %}</table></div>
+<div class="grid g2">
+<div class="card"><h2>Pipeline runs (analytics.pipeline_run)</h2>
+<table><tr><th>Run</th><th>Trigger</th><th>Status</th><th>Gate</th><th>Finished</th></tr>
+{% for r in runs %}<tr><td><a href="{{ url_for('run_view', run_id=r.run_id) }}">#{{ r.run_id }}</a></td><td>{{ r.trigger_kind }}</td>
+<td><span class="pill {{ 'ok' if r.status=='SUCCEEDED' else 'bad' if r.status in ('FAILED','REJECTED') else 'info' }}">{{ r.status }}</span></td>
+<td>{{ (r.gate_result or {}).get('decision') or (r.gate_result or {}).get('stage') or '' }}</td><td>{{ r.finished_at|ts }}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Territory factors in force (AH01), largest moves</h2>
+<table><tr><th>District</th><th class="n">Factor</th><th class="n">Previous</th><th class="n">Change</th><th>Effective</th><th>Model</th></tr>
+{% for f in factors %}<tr><td>{{ f.name }}</td><td class="n">{{ f.factor }}</td><td class="n">{{ f.previous or '' }}</td><td class="n">{{ '%+.2f %%'|format(f.change_pct) if f.change_pct is not none else '' }}</td><td>{{ f.effective_date }}</td><td>{{ f.model_version_id }}</td></tr>{% endfor %}</table></div>
+</div>
+<div class="grid g2">
+<div class="card"><h2>Latest data-quality results (lake.dq_result)</h2>
+<table><tr><th>Version</th><th>Rule</th><th>Result</th><th class="n">Metric</th></tr>
+{% for d in dq %}<tr><td>{{ d.version_id }}</td><td>{{ d.rule_name }}</td><td><span class="pill {{ 'ok' if d.passed else 'bad' }}">{{ 'pass' if d.passed else 'FAIL' }}</span></td><td class="n">{{ d.metric_value if d.metric_value is not none else '' }}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Claim-note tags (unstructured → lake.document_tag)</h2>
+<table><tr><th>Condition</th><th class="n">Notes tagged</th><th class="n">Mean confidence</th><th>M5 version</th></tr>
+{% for t in tags %}<tr><td>{{ t.tag_value }}</td><td class="n">{{ "{:,}".format(t.n) }}</td><td class="n">{{ t.conf }}</td><td>v{{ t.v }}</td></tr>{% else %}<tr><td colspan="4" class="mute">No notes ingested yet.</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

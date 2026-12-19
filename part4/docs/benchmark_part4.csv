@@ -1,0 +1,13 @@
+kind,item,median_ms,blocks_or_statements,access_path_or_note
+query,W1 applicant by token (hash index),0.004,2,Index Scan ix_party_token_hash
+query,"W6b current territory factor (PK backward scan, LIMIT 1)",0.006,3,Index Scan rating_factor_pkey
+query,W6c county risk of champion models (PK),0.025,10,Bitmap Heap Scan; Bitmap Index Scan county_risk_score_pkey; Seq Scan
+query,"W9 referral queue, newest 25 (partial index on REFER)",0.009,5,Index Scan ix_application_open
+query,W10 case timeline (ix_wf_case),0.005,2,Index Scan ix_wf_case
+query,W11 accumulation check for a party (ix_quote_party + partition keys),0.088,39,Index Scan application_quote_id_quote_requested_at_key; Index Scan quote_2025q1_prospect_party_id_idx; Index Scan quote_2025q2_prospect_party_id_idx; Index Scan quote_2025q3_prospect_party_id_idx; Index Scan quote_2025q4_prospect_party_id_idx; Index Scan quote_2026q1_prospect_party_id_idx; Index Scan quote_2026q2_prospect_party_id_idx; Index Scan quote_2026q3_prospect_party_id_idx; Index Scan quote_2026q4_prospect_party_id_idx; Index Scan quote_line_2025q1_pkey; Index Scan quote_line_2025q2_pkey; Index Scan quote_line_2025q3_pkey; Index Scan quote_line_2025q4_pkey; Index Scan quote_line_2026q1_pkey; Index Scan quote_line_2026q2_pkey; Index Scan quote_line_2026q3_pkey; Index Scan quote_line_2026q4_pkey; Seq Scan
+query,W12 dashboard funnel from mv_quote_funnel (denormalised),0.052,8,Seq Scan
+query,W12b same funnel computed on base tables,124.027,8871,Seq Scan
+orm,ORM lazy loading (N+1),30.86,97,SQL statements per page
+orm,ORM eager loading (joinedload + selectinload),3.91,2,SQL statements per page
+orm,ORM add() + flush per row,474.2,2000,"2,000 rows, statements sent"
+orm,ORM bulk insert (insertmanyvalues),26.6,2,"2,000 rows, statements sent"

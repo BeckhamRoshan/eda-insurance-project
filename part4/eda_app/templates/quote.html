@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}Quote {{ q.quote_id }}{% endblock %}{% block body %}
+<h1>Quote {{ q.quote_id }} <span class="pill {{ 'ok' if q.status=='ACCEPTED' else 'bad' if q.status in ('DECLINED','EXPIRED') else 'info' }}">{{ q.status }}</span></h1>
+<div class="grid g2">
+<div class="card"><h2>Applicant</h2>
+<p><b>{{ q.prospect.name }}</b> · born {{ q.prospect.date_of_birth }} · party {{ q.prospect.party_id }}<br>
+{{ q.county.label }} (FIPS {{ q.county_fips }}) · sales district {{ q.territory.name if q.territory else '-' }} · channel {{ q.channel }}<br>
+<span class="mute">requested {{ q.requested_at|ts }} · valid until {{ q.valid_until }}</span></p></div>
+<div class="card"><h2>County risk (data-driven insight)</h2>
+<table><tr><td>Expected diabetes prevalence (M1 id {{ risk.m1_id }})</td><td class="n">{{ '%.2f'|format(risk.predicted_diabetes) if risk.predicted_diabetes is not none else 'n/a' }} %</td></tr>
+<tr><td>P(high chronic burden) (M2 id {{ risk.m2_id }})</td><td class="n">{{ '%.3f'|format(risk.p_high) if risk.p_high is not none else 'n/a' }} <span class="pill {{ 'bad' if risk.tier=='HIGH' else 'warn' if risk.tier=='MEDIUM' else 'ok' }}">{{ risk.tier or 'n/a' }}</span></td></tr>
+<tr><td>Anomaly z (M4) / segment (M3)</td><td class="n">{{ '%.2f'|format(risk.residual_z) if risk.residual_z is not none else 'n/a' }} / {{ risk.segment if risk.segment is not none else 'n/a' }}</td></tr></table></div>
+</div>
+<div class="card"><h2>Priced lines <span class="mute">(UC-3: base rate × approved territory factor)</span></h2>
+<table><tr><th>#</th><th>Product</th><th>Insured</th><th class="n">Coverage</th><th class="n">Base monthly</th><th class="n">Territory factor</th><th class="n">Monthly premium</th></tr>
+{% for l in q.lines %}<tr><td>{{ l.line_no }}</td><td>{{ l.product_code }} – {{ l.product.name }}</td><td>{{ l.insured_role }}</td><td class="n">{{ l.coverage_amount|money }}</td><td class="n">{{ l.base_rate|money }}</td><td class="n">{{ l.rating_factor }}</td><td class="n"><b>{{ l.monthly_premium|money }}</b></td></tr>{% endfor %}
+<tr><td colspan="6" class="n"><b>Total monthly premium</b></td><td class="n"><b>{{ q.total_monthly_prem|money }}</b></td></tr></table>
+<p class="mute">Factor from model {{ mv.model_name if mv else 'none (rated at 1.0)' }}{% if mv %} v{{ mv.version_label }} (id {{ mv.model_version_id }}), effective {{ q.rating_factor_effective }}, approved by {{ mv.approved_by }}{% endif %}. The factor is copied onto each line, so the price stays reproducible after later re-training.</p>
+{% if q.status == 'OFFERED' %}
+<form method="post" action="{{ url_for('quote_respond', quote_id=q.quote_id) }}" class="inline"><button name="answer" value="accept">Accept offer</button> <button class="sec" name="answer" value="decline">Decline</button></form>
+{% endif %}</div>
+{% if q.status == 'ACCEPTED' and not app_ %}
+<form method="post" action="{{ url_for('quote_apply', quote_id=q.quote_id) }}" class="card"><h2>Application <span class="mute">(UC-5 health questions)</span></h2>
+<label>Have you been diagnosed with any of these conditions?</label>
+{% for c,n in [('DIAB','Diabetes'),('CVD','Heart disease / stroke'),('TUMOR','Cancer'),('CRD','COPD / asthma'),('HLIP','High cholesterol'),('OBES','Obesity')] %}
+<span style="margin-right:14px"><input type="checkbox" name="conditions" value="{{ c }}" style="width:auto"> {{ n }}</span>{% endfor %}
+<label>Tobacco use in the last 12 months?</label><select name="tobacco" style="width:120px"><option value="no">No</option><option value="yes">Yes</option></select>
+<p><button>Submit application</button></p></form>{% endif %}
+{% if app_ %}<div class="card"><h2>Application {{ app_.application_id }} <span class="pill {{ 'ok' if app_.uw_decision in ('AUTO_APPROVE','APPROVE') else 'warn' if app_.uw_decision=='REFER' else 'bad' }}">{{ app_.uw_decision }}</span></h2>
+<p>{{ app_.decision_reason }}{% if app_.rules_fired %}<br><span class="mute">Rules fired: {{ app_.rules_fired }}</span>{% endif %}</p>
+{% if app_.contract_number %}<p>Policy issued: <a href="{{ url_for('policy', contract_number=app_.contract_number) }}">{{ app_.contract_number }}</a></p>{% endif %}</div>{% endif %}
+<div class="card"><h2>Case timeline (ods.workflow_event)</h2>
+<table><tr><th>When</th><th>Activity</th><th>Actor</th><th>State</th><th>Model</th><th>Details</th></tr>
+{% for e in events %}<tr><td>{{ e.occurred_at|ts }}</td><td>{{ e.activity }}</td><td>{{ e.actor }}</td><td>{{ e.from_state or '' }}{% if e.to_state %} → {{ e.to_state }}{% endif %}</td><td>{{ e.model_version_id or '' }}</td><td><code>{{ (e.details|tojson)[:160] if e.details else '' }}</code></td></tr>{% endfor %}
+</table></div>
+{% endblock %}

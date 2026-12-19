@@ -1,0 +1,9 @@
+digraph G { graph[fontname="Helvetica",fontsize=11,pad=0.2,nodesep=0.2,ranksep=0.25]; node[fontname="Helvetica",fontsize=9,shape=box,style="filled",color="#7f7f7f"];
+rankdir=TB;
+A[label="APPLICATION LAYER\neda_app: Flask views + Jinja pages | REST /api/quote | workflow.py (UC-1..UC-9, rules engine) | datadriven: pipeline, training, scheduler",fillcolor="#deebf7",width=9.5];
+B[label="APPLICATION INFRASTRUCTURE LAYER\nFlask/Werkzeug (WSGI) | SQLAlchemy 2.0 ORM + connection pool | scikit-learn, pandas, joblib | watcher thread / Azure Functions",fillcolor="#e2efda",width=9.5];
+C[label="STORAGE LAYER\nPostgreSQL 16 (ref, ods, lake, analytics schemas; partitions, indexes, materialised views) | data lake folders raw / curated (ADLS Gen2 on Azure)",fillcolor="#fff2cc",width=9.5];
+M[label="MANAGEMENT AND MONITORING\nworkflow_event audit trail | pipeline_run log | dq_result | model registry | pg_stat / EXPLAIN",fillcolor="#f2f2f2",width=4.6];
+D[label="BUILD\nVS Code | Git / GitHub | setup_db.sh | requirements.txt | tests/*",fillcolor="#f2f2f2",width=4.6];
+A->B->C[arrowhead=none,color="#bfbfbf"]; {rank=same; M; D}; C->M[style=invis]; C->D[style=invis];
+}

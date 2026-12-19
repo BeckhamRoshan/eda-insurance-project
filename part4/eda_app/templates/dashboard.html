@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block body %}
+<h1>Operations dashboard</h1>
+<div class="grid g5">
+ <div class="card kpi">{{ k.quotes_today }}<small>quotes today</small></div>
+ <div class="card kpi">{{ k.referrals }}<small>applications waiting for an underwriter</small></div>
+ <div class="card kpi">{{ k.issued_today }}<small>policies issued today</small></div>
+ <div class="card kpi">{{ "{:,}".format(k.inforce) }}<small>contracts in force</small></div>
+ <div class="card kpi">{{ k.runs }}<small>data-pipeline runs</small></div>
+</div>
+<div class="grid g2">
+<div class="card"><h2>Champion models used by the workflow</h2>
+<table><tr><th>Model</th><th>Version</th><th>Algorithm</th><th>Approved by</th><th>Since</th></tr>
+{% for m in champs %}<tr><td>{{ m.model_name }}</td><td>v{{ m.version_label }} <span class="mute">(id {{ m.model_version_id }})</span></td><td>{{ m.algorithm }}</td><td>{{ m.approved_by }}</td><td>{{ m.promoted_at|ts }}</td></tr>{% endfor %}
+</table>
+{% if last_run %}<p class="mute">Last pipeline run <a href="{{ url_for('run_view', run_id=last_run.run_id) }}">#{{ last_run.run_id }}</a>: {{ last_run.trigger_kind }} · <span class="pill {{ 'ok' if last_run.status=='SUCCEEDED' else 'bad' if last_run.status in ('FAILED','REJECTED') else 'info' }}">{{ last_run.status }}</span> · {{ last_run.finished_at|ts }}</p>{% endif %}
+</div>
+<div class="card"><h2>Quote funnel by county risk tier (champion M2)</h2>
+<table><tr><th>Tier</th><th class="n">Quotes</th><th class="n">Accepted</th><th class="n">Avg monthly premium</th></tr>
+{% for f in funnel %}<tr><td>{{ f.tier }}</td><td class="n">{{ "{:,}".format(f.quotes) }}</td><td class="n">{{ "{:,}".format(f.accepted) }}</td><td class="n">{{ f.avg_prem|money }}</td></tr>{% endfor %}
+</table><p class="mute">Read model: analytics.mv_quote_funnel (materialised, refreshed by the pipeline).</p></div>
+</div>
+<div class="card"><h2>Latest workflow activity</h2>
+<table><tr><th>When</th><th>Case</th><th>Activity</th><th>Actor</th><th>State</th><th>Model</th></tr>
+{% for e in recent %}<tr><td>{{ e.occurred_at|ts }}</td><td>{{ e.case_type }} {{ e.case_id }}</td><td>{{ e.activity }}</td><td>{{ e.actor }}</td><td>{{ e.from_state or '' }}{% if e.to_state %} → {{ e.to_state }}{% endif %}</td><td>{{ e.model_version_id or '' }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

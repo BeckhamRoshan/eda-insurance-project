@@ -1,0 +1,9 @@
+model,cv,R2,MAE,RMSE
+Linear regression,state-grouped,0.87,0.78,0.999
+Linear regression,random,0.882,0.739,0.952
+Ridge (CV alpha),state-grouped,0.87,0.779,0.999
+Ridge (CV alpha),random,0.882,0.738,0.952
+Random forest,state-grouped,0.815,0.914,1.191
+Random forest,random,0.91,0.622,0.829
+Gradient boosting,state-grouped,0.839,0.839,1.111
+Gradient boosting,random,0.931,0.546,0.727

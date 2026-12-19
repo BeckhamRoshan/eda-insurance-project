@@ -1,0 +1,10 @@
+query,technique,baseline_ms,physical_ms,speedup,baseline_buffers,physical_buffers,baseline_scans,physical_scans
+W1 Applicant look-up by tax-id token (UC-2),hash index,0.029,0.044,0.7,4,3,Index Scan,Index Scan
+W2 Agent name search 'Smith 12345' (UC-1),GIN trigram index,123.386,1.007,122.5,4150,92,Seq Scan,"Bitmap Heap Scan, Bitmap Index Scan"
+W3 Customer's active policies (portal),covering partial index (index-only scan),0.053,0.067,0.8,7,7,Index Scan,Index Only Scan
+W4 Claims of one contract since 2025 (examiner),partition pruning + composite index,0.108,0.234,0.5,45,49,Index Scan,"Append, Index Scan, Seq Scan"
+W5 Q1-2025 paid-claims total (finance),partition pruning + BRIN,17.46,14.209,1.2,1230,1128,Index Scan,"Bitmap Heap Scan, Bitmap Index Scan"
+W6 County rating features at quote time (UC-3),materialized view + unique index,0.177,0.041,4.3,88,3,Index Scan,Index Scan
+"W7 Diabetes claims by county, 2025 (actuarial)",materialized view (nightly),736.886,10.409,70.8,46989,2299,"Index Scan, Seq Scan","Bitmap Heap Scan, Bitmap Index Scan"
+W7b same as W7 on base tables (no MV),co-partitioning + partial index,610.555,868.858,0.7,46989,764176,"Index Scan, Seq Scan","Bitmap Heap Scan, Bitmap Index Scan, Index Scan, Seq Scan"
+"W8 Benefits of 2,000 consecutive contracts (billing run)",CLUSTER on primary key,2.377,0.437,5.4,2254,33,Index Scan,Index Scan

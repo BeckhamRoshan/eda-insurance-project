@@ -1,0 +1,14 @@
+digraph G { rankdir=LR; graph[fontname="Helvetica",fontsize=11,nodesep=0.3,ranksep=0.35,pad=0.2];
+node[fontname="Helvetica",fontsize=9,shape=box,style="rounded,filled",fillcolor="#ffffff",color="#1f3864"];
+edge[fontname="Helvetica",fontsize=8];
+f[label="New file in\nlake/raw/<source>/\ningest_date=...",shape=note,fillcolor="#fff2cc"];
+w[label="Watcher\n(scheduler / Event Grid)"]; r[label="Register RAW\ndataset_version\n(SHA-256)"]; dq[label="Data-quality\nrules -> dq_result"];
+qq[label="Quarantine\nrun = REJECTED",fillcolor="#fbe5d6"]; cu[label="Curate -> geo_indicator\n+ lineage; refresh\nmv_county_features"];
+tr[label="Re-train M1 M2 M3\n(state-grouped CV)"]; gate[label="Gate AG-1\nperformance\nfairness\nstability",shape=diamond,fillcolor="#e2efda"];
+pro[label="Promote champion\nfactors effective today\naccount profiles"]; hold[label="Hold for actuary\nfactors approved=false"]; rej[label="Reject candidate\nchampion unchanged",fillcolor="#fbe5d6"];
+app[label="OLTP quote process\nreads approved factors\non the next quote",fillcolor="#deebf7"];
+f->w->r->dq; dq->qq[label="fail"]; dq->cu[label="pass"]; cu->tr->gate; gate->pro[label="all pass,\nmove <= 5%"]; gate->hold[label="pass,\nmove > 5%"];
+gate->rej[label="fail"]; hold->pro[label="actuary\napproves",style=dashed]; pro->app;
+n[label="Claim notes\n(JSON lines, PHI)",shape=note,fillcolor="#fff2cc"]; t[label="Store as lake.document\ntag with M5 champion"];
+m5[label="Re-train M5 after\n2,000 new labelled notes\n(gate: micro-F1)"]; n->t->m5;
+}

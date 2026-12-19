@@ -1,0 +1,8 @@
+parent_version_id,child_version_id,transform_name
+101,102,clean_places
+102,103,curate_long_geo_indicator
+701,702,clean_laus
+702,703,curate_long_geo_indicator
+601,602,project_area_epsg5070
+602,103,derive_pop_density
+1201,1202,clean_race_audit

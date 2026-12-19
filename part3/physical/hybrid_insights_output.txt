@@ -1,0 +1,74 @@
+--- I1  In-force A&H exposure by model risk tier of the owner's county
+ risk_tier | contracts | annual_premium_musd | avg_pred_diabetes_pct | avg_proposed_territory_factor 
+-----------+-----------+---------------------+-----------------------+-------------------------------
+ LOW       |     98145 |              113.22 |                 11.52 |                        0.9958
+ MEDIUM    |      1825 |                2.11 |                 15.25 |                        1.0618
+ HIGH      |      4335 |                4.97 |                 16.61 |                        1.0806
+           |        11 |                0.01 |                       |                        0.9955
+
+--- I2  Sales districts with the largest share of A&H premium from HIGH-tier counties (pricing / product review)
+   territory   | ah_premium_k | pct_from_high_tier 
+---------------+--------------+--------------------
+ WV district 1 |          290 |               84.3
+ WV district 3 |          384 |               74.0
+ WV district 2 |          363 |               52.0
+ MS district 3 |          536 |               49.5
+ AR district 3 |          433 |               34.5
+ MS district 2 |          536 |               32.6
+ MS district 1 |          598 |               32.6
+ OK district 3 |          520 |               25.1
+
+--- I3  Emerging-risk counties (M4 residual z >= 2.5) where the insurer has members
+  county_name  | state_code | diabetes_pct | expected_pct | residual_z | members 
+---------------+------------+--------------+--------------+------------+---------
+ Honolulu      | HI         |      12.4000 |       9.4976 |     3.1119 |     906
+ San Francisco | CA         |      10.2000 |       7.3460 |     3.0051 |     716
+ Orleans       | LA         |      16.2000 |      12.7339 |     3.6538 |     335
+ Maui          | HI         |      12.2000 |       9.0844 |     3.2528 |     135
+ McKinley      | NM         |      19.0000 |      15.3986 |     3.7250 |      60
+ Dallas        | AL         |      22.4000 |      19.4734 |     3.0736 |      37
+ Danville      | VA         |      19.9000 |      17.0535 |     3.0249 |      34
+ Petersburg    | VA         |      19.2000 |      16.4946 |     2.8996 |      31
+
+--- I4  NLP tags (unstructured) vs. coded diagnoses (structured): agreement per condition
+ condition | tagged_notes | pct_confirmed_by_coding | avg_confidence 
+-----------+--------------+-------------------------+----------------
+ HLIP      |        11326 |                   100.0 |          0.964
+ DIAB      |        11289 |                    99.9 |          0.967
+ CVD       |         6935 |                   100.0 |          0.949
+ CRD       |         4570 |                   100.0 |          0.937
+ TUMOR     |         4345 |                    99.8 |          0.931
+ OBES      |         2233 |                   100.0 |          0.925
+
+--- I5  Employer groups by risk tier (group level only - no individual scores)
+ risk_tier | accounts | avg_p_high | avg_expected_diabetes_pct 
+-----------+----------+------------+---------------------------
+ LOW       |     4433 |      0.025 |                     11.55
+ MEDIUM    |       87 |      0.400 |                     15.08
+ HIGH      |      171 |      0.876 |                     16.44
+
+--- Part II verification views still work on the physical schema
+     account_name     | county_name | state_code | measure_id | factor_category | value  
+----------------------+-------------+------------+------------+-----------------+--------
+ Employer 300001 Inc. | New York    | NY         | CSMOKING   | CHANGEABLE      | 8.2000
+ Employer 300001 Inc. | New York    | NY         | DIABETES   | OUTCOME         | 8.9000
+
+ county_fips | condition_code | claim_year | claims |   paid    
+-------------+----------------+------------+--------+-----------
+ 36061       | CRD            | 2025-01-01 |    144 |  78179.02
+ 36061       | CVD            | 2025-01-01 |    233 | 134408.19
+ 36061       | DIAB           | 2025-01-01 |    375 | 230075.63
+ 36061       | HLIP           | 2025-01-01 |     85 |  58594.08
+ 36061       | OBES           | 2025-01-01 |     91 |  58088.48
+ 36061       | TUMOR          | 2025-01-01 |    146 |  87079.56
+
+ claim_number | document_id | document_type |                                    storage_path                                    | classification |      tags      
+--------------+-------------+---------------+------------------------------------------------------------------------------------+----------------+----------------
+ CL100000040  |           1 | CLAIM_NOTE    | abfss://raw@bf2568edalake.dfs.core.windows.net/claim_notes/2019/02/CL100000040.txt | PHI            | CONDITION:DIAB
+ CL100000080  |           2 | CLAIM_NOTE    | abfss://raw@bf2568edalake.dfs.core.windows.net/claim_notes/2022/06/CL100000080.txt | PHI            | CONDITION:CRD
+
+ contract_number | contract_type 
+-----------------+---------------
+ P000000001      | AH
+ P000000002      | AH
+

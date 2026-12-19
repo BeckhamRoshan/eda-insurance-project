@@ -1,0 +1,11 @@
+version_id,asset_id,ingested_at,period_start,period_end,row_count,sha256,storage_path
+101,11,2026-12-03T19:38:25+00:00,2023-01-01,2023-12-31,3143,c5acdaedf0a5bb4ecbdbd8daec89f0dc0a9cfd3fd6c3d5db8585d9d7db834997,abfss://raw@bf2568edalake.dfs.core.windows.net/cdc_places/ingest_date=2026-12-03/places_gis_2025.csv
+701,71,2026-12-03T19:38:25+00:00,2016-01-01,2016-12-31,3219,ab916a8a5d7b6a58049b29ee6383f08e3967ef947db72c50a64b034a120e328e,abfss://raw@bf2568edalake.dfs.core.windows.net/bls_laus/ingest_date=2026-12-03/laucnty16.csv
+601,61,2026-12-03T19:38:25+00:00,,,3221,e540149b7525e71ee6b6cab6dea2a95205f11e0c3e7374d27a7c9c47ea96e8c0,abfss://raw@bf2568edalake.dfs.core.windows.net/census_boundaries/ingest_date=2026-12-03/geojson-counties-fips.json
+1201,121,2026-12-03T19:38:25+00:00,,,3143,f00600f4e49de95a16f464d149a0d15e9b9165e1c3566c0d590184cb177fb703,abfss://raw@bf2568edalake.dfs.core.windows.net/census_popest_race/ingest_date=2026-12-03/minoritymajority.csv
+102,12,2026-12-03T19:38:25+00:00,2023-01-01,2023-12-31,3143,dfd84fb19091e0eac9bfff9e2e9b0513d30e46cd416effed13c697dd9a084203,abfss://cleaned@bf2568edalake.dfs.core.windows.net/cdc_places_county_2025.parquet
+702,72,2026-12-03T19:38:25+00:00,2016-01-01,2016-12-31,3219,bff65cf6eea8da7fc3a250c8cf5732876ea8df6b760e2f4a8ce04d60d7fd79aa,abfss://cleaned@bf2568edalake.dfs.core.windows.net/bls_laus_county_2016.parquet
+602,62,2026-12-03T19:38:25+00:00,,,3221,153e2387f18e2def49c8ed5f88a6393c15a3bc3a3a2fa31e62876d86801071c6,abfss://cleaned@bf2568edalake.dfs.core.windows.net/census_county_area.parquet
+1202,122,2026-12-03T19:38:25+00:00,,,3143,38f2198f8bd63ec09ba9efcfee3f92a5a30f8760d2ec73c3371d2db348e000ed,abfss://cleaned@bf2568edalake.dfs.core.windows.net/census_race_audit.parquet
+103,13,2026-12-03T19:38:25+00:00,2023-01-01,2023-12-31,245614,28f19b682e37e37911ae9d49d4ccb1ebbc387ec1343fa9ceea48252f9635cc8b,abfss://curated@bf2568edalake.dfs.core.windows.net/geo_indicator.parquet
+703,73,2026-12-03T19:38:25+00:00,2016-01-01,2016-12-31,3181,28f19b682e37e37911ae9d49d4ccb1ebbc387ec1343fa9ceea48252f9635cc8b,abfss://curated@bf2568edalake.dfs.core.windows.net/geo_indicator.parquet

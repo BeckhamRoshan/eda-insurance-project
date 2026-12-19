@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Underwriting{% endblock %}{% block body %}
+<h1>Underwriting queue <span class="mute" style="font-size:13px">UC-6a · {{ "{:,}".format(total) }} referred, newest 25 shown</span></h1>
+{% for a in apps %}{% set r = risks[a.application_id] %}
+<div class="card"><div class="row">
+<div style="flex:2"><b>Application {{ a.application_id }}</b> · quote <a href="{{ url_for('quote_view', quote_id=a.quote_id) }}">{{ a.quote_id }}</a> · {{ a.quote.prospect.name }} · {{ a.quote.county.label }}<br>
+<span class="mute">submitted {{ a.submitted_at|ts }} · {% for l in a.quote.lines %}{{ l.product_code }} {{ l.coverage_amount|money }}{% if not loop.last %}, {% endif %}{% endfor %} · disclosed: {{ a.disclosed_conditions or 'none' }}</span>
+<ul style="margin:6px 0">{% for code in (a.rules_fired or '').split(',') if code %}<li><b>{{ code }}</b> – {{ rules[code].description }}</li>{% else %}<li class="mute">legacy referral (loaded in Part III, before the rules engine)</li>{% endfor %}</ul>
+<span class="mute">County: expected diabetes {{ '%.1f'|format(r.predicted_diabetes) if r.predicted_diabetes is not none else 'n/a' }} %, tier {{ r.tier }}, anomaly z {{ '%.2f'|format(r.residual_z) if r.residual_z is not none else 'n/a' }}</span></div>
+<form method="post" action="{{ url_for('underwriting_decide', application_id=a.application_id) }}" style="flex:1">
+<input type="hidden" name="underwriter" value="underwriter.jlee"><label>Note</label><input name="note" placeholder="reason">
+<p><button name="decision" value="approve">Approve</button> <button class="red" name="decision" value="decline">Decline</button></p></form>
+</div></div>
+{% else %}<div class="card">No referred applications.</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,17 @@
+digraph G { rankdir=LR; graph[fontname="Helvetica",fontsize=11,nodesep=0.35,ranksep=0.6,pad=0.2];
+node[fontname="Helvetica",fontsize=10,shape=box,style="rounded,filled",fillcolor="#ffffff",color="#5b6476"];
+edge[fontname="Helvetica",fontsize=9,color="#5b6476"];
+subgraph cluster_who { label="WHO (actors)"; style="rounded,filled"; fillcolor="#eef3fb"; color="#2f5597";
+ p[label="Prospect /\npolicy owner"]; e[label="Employer\n(group account)"]; a[label="Sales associate\n(agent, sitcode)"];
+ u[label="Underwriter"]; ac[label="Actuary"]; ds[label="Data steward"]; }
+subgraph cluster_where { label="WHERE (channels and places)"; style="rounded,filled"; fillcolor="#f3f8ef"; color="#548235";
+ web[label="Web portal / API"]; off[label="Agent visit\n(sales district)"]; hr[label="Employer HR\n(payroll)"]; }
+subgraph cluster_what { label="WHAT (business processes)"; style="rounded,filled"; fillcolor="#fdf3ea"; color="#c55a11";
+ q2p[label="Quote-to-policy\n(UC-1 ... UC-9)",fillcolor="#fde3cf"]; uw[label="Underwriting\nreview (UC-6a)"];
+ pr[label="Pricing review\n(territory factors)"]; dl[label="Data lake intake\nand model re-training"]; cl[label="Claims\n(Part I-III)"]; }
+subgraph cluster_ext { label="Outside the business"; style="rounded,dashed"; color="#7f7f7f";
+ pub[label="Public data publishers\nCDC PLACES, BLS, Census"]; }
+p->web; p->off; e->hr; a->off; web->q2p; off->q2p; hr->q2p;
+q2p->uw[label="REFER"]; u->uw; ac->pr; pr->q2p[label="approved factors"]; ds->dl; pub->dl[label="releases"];
+dl->pr[label="candidate models"]; cl->dl[label="claim notes"];
+}

@@ -1,0 +1,12 @@
+asset_id,source_id,asset_name,zone,data_form,file_format,storage_path,geo_grain,refresh_frequency,classification,steward
+11,1,cdc_places_raw,RAW,STRUCTURED,CSV,abfss://raw@bf2568edalake.dfs.core.windows.net/cdc_places/ingest_date=2026-12-03/places_gis_2025.csv,COUNTY,ANNUAL,PUBLIC,bf2568
+12,1,cdc_places_cleaned,CLEANED,STRUCTURED,PARQUET,abfss://cleaned@bf2568edalake.dfs.core.windows.net/cdc_places/,COUNTY,ANNUAL,PUBLIC,bf2568
+13,1,cdc_places_curated,CURATED,STRUCTURED,PARQUET,abfss://curated@bf2568edalake.dfs.core.windows.net/geo_indicator/,COUNTY,ANNUAL,PUBLIC,bf2568
+71,7,bls_laus_raw,RAW,STRUCTURED,CSV,abfss://raw@bf2568edalake.dfs.core.windows.net/bls_laus/ingest_date=2026-12-03/laucnty16.csv,COUNTY,ANNUAL,PUBLIC,bf2568
+72,7,bls_laus_cleaned,CLEANED,STRUCTURED,PARQUET,abfss://cleaned@bf2568edalake.dfs.core.windows.net/bls_laus/,COUNTY,ANNUAL,PUBLIC,bf2568
+73,7,bls_laus_curated,CURATED,STRUCTURED,PARQUET,abfss://curated@bf2568edalake.dfs.core.windows.net/geo_indicator/,COUNTY,ANNUAL,PUBLIC,bf2568
+61,6,census_boundaries_raw,RAW,SEMI_STRUCTURED,GEOJSON,abfss://raw@bf2568edalake.dfs.core.windows.net/census_boundaries/ingest_date=2026-12-03/geojson-counties-fips.json,COUNTY,DECENNIAL,PUBLIC,bf2568
+62,6,census_boundaries_cleaned,CLEANED,SEMI_STRUCTURED,PARQUET,abfss://cleaned@bf2568edalake.dfs.core.windows.net/census_boundaries/,COUNTY,DECENNIAL,PUBLIC,bf2568
+121,12,census_popest_race_raw,RAW,STRUCTURED,CSV,abfss://raw@bf2568edalake.dfs.core.windows.net/census_popest_race/ingest_date=2026-12-03/minoritymajority.csv,COUNTY,ANNUAL,CONFIDENTIAL,bf2568
+122,12,census_popest_race_cleaned,CLEANED,STRUCTURED,PARQUET,abfss://cleaned@bf2568edalake.dfs.core.windows.net/census_popest_race/,COUNTY,ANNUAL,CONFIDENTIAL,bf2568
+131,13,claim_notes_raw,RAW,UNSTRUCTURED,TXT,abfss://raw@bf2568edalake.dfs.core.windows.net/claim_notes/,NONE,DAILY,PHI,claims data steward
