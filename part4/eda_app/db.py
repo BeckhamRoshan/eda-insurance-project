@@ -9,11 +9,19 @@ from contextlib import contextmanager
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import NullPool
+
+
+HOSTED = bool(os.environ.get("VERCEL"))      # running as a serverless function on Vercel
 
 
 def database_url() -> str:
-    if os.environ.get("EDA_DATABASE_URL"):
-        return os.environ["EDA_DATABASE_URL"]
+    for var in ("EDA_DATABASE_URL", "DATABASE_URL", "POSTGRES_URL"):   # the last two are set by the Vercel/Neon integration
+        url = os.environ.get(var)
+        if url:
+            if url.startswith("postgres://"):
+                url = "postgresql://" + url[len("postgres://"):]
+            return url.replace("postgresql://", "postgresql+psycopg2://", 1)
     host = os.environ.get("PGHOST", "/tmp")
     user = os.environ.get("PGUSER", "postgres")
     db = os.environ.get("PGDATABASE", "eda")
@@ -24,11 +32,15 @@ def database_url() -> str:
     return f"postgresql+psycopg2://{user}:{pwd}@{host}:5432/{db}?sslmode={ssl}"
 
 
-engine = create_engine(
-    database_url(),
-    pool_size=5, max_overflow=5, pool_pre_ping=True,   # connection pooling for the web tier
-    future=True,
-)
+if HOSTED:
+    # serverless: each invocation may run in a fresh container, so no pool is kept
+    engine = create_engine(database_url(), poolclass=NullPool, future=True)
+else:
+    engine = create_engine(
+        database_url(),
+        pool_size=5, max_overflow=5, pool_pre_ping=True,   # connection pooling for the web tier
+        future=True,
+    )
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False, future=True)
 
 

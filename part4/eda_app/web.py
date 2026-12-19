@@ -19,13 +19,18 @@ from flask import Flask, abort, flash, jsonify, redirect, render_template, reque
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import joinedload, selectinload
 
-from .db import SessionLocal, engine, session_scope
+from .db import HOSTED, SessionLocal, engine, session_scope
 from .models import (Application, Contract, ContractDocument, County, ModelVersion, PipelineRun, Product, Quote,
                      UwRule, WorkflowEvent, ZipCounty)
 from . import workflow as wfl
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("EDA_SECRET", "dev-only-secret")
+
+
+@app.context_processor
+def inject_hosted():
+    return {"hosted": HOSTED}
 
 
 @app.template_filter("money")
@@ -189,6 +194,12 @@ def policy(contract_number):
         if docs:
             p = wfl.LAKE / docs[0].document.storage_path.replace("lake://", "")
             body = p.read_text() if p.exists() else None
+        if body is None:
+            # serverless file systems are temporary: re-create the schedule from the database
+            app_ = s.scalars(select(Application).where(Application.contract_number == contract_number)).first()
+            if app_:
+                q = wfl.get_quote(s, app_.quote_id)
+                body = wfl.render_policy_text(c, q, s.get(wfl.Party, q.prospect_party_id))
         return render_template("policy.html", c=c, docs=docs, body=body)
 
 
@@ -220,7 +231,12 @@ def insights():
 
 @app.post("/insights/scan")
 def insights_scan():
-    from datadriven import pipeline
+    try:
+        from datadriven import pipeline
+    except ImportError:
+        flash("This hosted demo has no machine-learning runtime: the data pipeline (lake scan and re-training) runs "
+              "on the data platform, and its results are shown on this page. See RUN_ON_MAC.md to run it.", "error")
+        return redirect(url_for("insights"))
     runs = pipeline.scan("MANUAL")
     flash(f"Pipeline scan finished: {len(runs)} run(s) {runs}" if runs else "No new data in the lake", "ok")
     return redirect(url_for("insights"))
@@ -228,9 +244,9 @@ def insights_scan():
 
 @app.post("/insights/approve/<int:model_version_id>")
 def insights_approve(model_version_id):
-    from datadriven import pipeline
+    from datadriven import governance
     try:
-        pipeline.approve(model_version_id, request.form.get("approver", "actuary"))
+        governance.approve(model_version_id, request.form.get("approver", "actuary"))
         flash(f"Model {model_version_id} approved and promoted", "ok")
     except ValueError as e:
         flash(str(e), "error")

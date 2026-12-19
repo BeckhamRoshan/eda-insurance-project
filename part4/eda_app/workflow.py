@@ -25,7 +25,9 @@ from .models import (Address, Application, BenefitAgent, Contract, ContractBenef
                      ProductRate, Quote, QuoteLine, Sitcode, TerritoryCounty, SalesTerritory, UwRule,
                      WorkflowEvent, ZipCounty)
 
-LAKE = Path(__file__).resolve().parents[1] / "lake"
+import os
+LAKE = Path(os.environ.get("EDA_LAKE_DIR") or
+            ("/tmp/lake" if os.environ.get("VERCEL") else Path(__file__).resolve().parents[1] / "lake"))
 TOKEN_SALT = "vault"            # stands in for the tokenisation service of Part II (no raw SSNs stored)
 QUOTE_VALID_DAYS = 30
 CENT = Decimal("0.01")

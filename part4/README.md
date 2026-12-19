@@ -29,6 +29,8 @@ part4/
 
 ## Run it
 
+**On a Mac, follow the step-by-step guide in [RUN_ON_MAC.md](RUN_ON_MAC.md)** (installation, database build, live demo script, troubleshooting).
+
 ```bash
 pip install -r requirements.txt            # PostgreSQL 16 must be running
 export PGHOST=/tmp PGUSER=postgres TZ=America/New_York

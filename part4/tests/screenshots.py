@@ -6,6 +6,7 @@ actuary, and drops new data into the lake between steps so that the asynchronous
 pipeline changes what the next quote costs.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -17,7 +18,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 SHOTS = ROOT / "docs" / "screenshots"
 SHOTS.mkdir(parents=True, exist_ok=True)
-BASE = "http://localhost:5000"
+BASE = f"http://localhost:{os.environ.get('PORT', '5000')}"
 LOG = {}
 
 
